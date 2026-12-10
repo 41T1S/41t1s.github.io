@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Server #792 — Season 2 Everfrost Era | R4 Operations Manual</title>
+  <style>
+    :root {
+      --bg: #1e1e1e;
+      --surface: #282828;
+      --surface-elevated: #2e2e2e;
+      --border: #3d3d3d;
+      --border-strong: #555555;
+      --text: #f2f2f2;
+      --text-muted: #b5b5b5;
+      --accent: #7ec8e3;
+      --accent-dim: rgba(126, 200, 227, 0.14);
+      --warn: #e6b85c;
+      --warn-bg: rgba(230, 184, 92, 0.10);
+      --warn-border: rgba(230, 184, 92, 0.45);
+      --ok: #6fd08c;
+      --ok-bg: rgba(111, 208, 140, 0.10);
+      --ok-border: rgba(111, 208, 140, 0.40);
+      --crit: #f08080;
+      --crit-bg: rgba(240, 128, 128, 0.11);
+      --crit-border: rgba(240, 128, 128, 0.48);
+      --radius: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "PingFang SC", "Hiragino Sans", "Microsoft YaHei", "Sukhumvit Set", sans-serif;
+      line-height: 1.65;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Sticky Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(30, 30, 30, 0.96);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(6px);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .lang-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .lang-btn {
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .lang-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .lang-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+
+    /* Header */
+    header {
+      margin-bottom: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 780px;
+    }
+
+    .source-note {
+      margin-top: 14px;
+      display: inline-block;
+      font-size: 13px;
+      color: var(--warn);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 6px 12px;
+      border-radius: 4px;
+    }
+
+    /* Quick Jump Nav */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 34px;
+    }
+
+    .quick-nav a {
+      text-decoration: none;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .quick-nav a:hover {
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 44px;
+      scroll-margin-top: 72px;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: -0.01em;
+    }
+
+    /* Verdict Box */
+    .verdict-box {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-left: 4px solid var(--ok);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-top: 20px;
+    }
+
+    .verdict-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ok);
+      margin-bottom: 6px;
+    }
+
+    .verdict-text {
+      font-size: 15px;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    /* Fact Cards / List */
+    .fact-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .fact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .fact-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .fact-body {
+      color: #dedede;
+      font-size: 14.5px;
+    }
+
+    /* Conflict Callout */
+    .conflict-box {
+      margin-top: 14px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-left: 4px solid var(--warn);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+    }
+
+    .conflict-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+
+    .conflict-text {
+      font-size: 14px;
+      color: #f3e6c8;
+    }
+
+    /* Critical Reset Alert */
+    .critical-box {
+      margin-bottom: 16px;
+      background: var(--crit-bg);
+      border: 1px solid var(--crit-border);
+      border-left: 4px solid var(--crit);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+    }
+
+    .critical-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--crit);
+      margin-bottom: 6px;
+    }
+
+    .critical-text {
+      font-size: 14.5px;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+
+    /* Speculation / Launch Window Panel */
+    .spec-box {
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid rgba(126, 200, 227, 0.35);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .spec-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .spec-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .spec-disclaimer {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .spec-picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .spec-picker-row label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .spec-picker-row input[type="date"] {
+      background: var(--bg);
+      color: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 13px;
+      font-family: inherit;
+      color-scheme: dark;
+    }
+
+    .spec-picker-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      width: 100%;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .spec-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 13px 14px;
+    }
+
+    .spec-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .spec-card-trigger {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .spec-dates {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 13.5px;
+    }
+
+    .spec-dates li {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+    }
+
+    .spec-dates li span.k {
+      color: var(--text-muted);
+    }
+
+    .spec-dates li span.v {
+      color: #ffffff;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .spec-dates li.highlight span.v {
+      color: var(--accent);
+    }
+
+    .spec-confirm {
+      font-size: 13.5px;
+      color: #e6e6e6;
+      background: rgba(126, 200, 227, 0.08);
+      border: 1px solid rgba(126, 200, 227, 0.28);
+      border-radius: 4px;
+      padding: 10px 12px;
+    }
+
+    .spec-confirm strong {
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Inline Source Pills */
+    .src-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-left: 6px;
+      vertical-align: baseline;
+    }
+
+    .src-pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid rgba(126, 200, 227, 0.35);
+      padding: 1px 7px;
+      border-radius: 3px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .src-pill:hover {
+      background: var(--accent);
+      color: #111111;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    th {
+      background: var(--surface-elevated);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    td.col-key {
+      font-weight: 700;
+      color: #ffffff;
+      width: 20%;
+    }
+
+    td .row-sources {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    /* Checklist */
+    .checklist-box {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .checklist-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .checklist-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .reset-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 0;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .check-item:first-of-type {
+      border-top: none;
+    }
+
+    .check-item input[type="checkbox"] {
+      margin-top: 4px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ok);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-text {
+      font-size: 14px;
+      color: #e6e6e6;
+      flex: 1;
+    }
+
+    .check-item.done .check-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+      .container {
+        padding: 24px 14px 56px;
+      }
+      .lang-btn {
+        padding: 4px 9px;
+        font-size: 12.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-tag" id="top-badge">SERVER #792 • R4 STRATEGY BRIEF</div>
+      <div class="lang-bar" id="lang-bar" role="tablist" aria-label="Language switcher"></div>
+    </div>
+  </div>
+
+  <main class="container" id="app"></main>
+
+  <script>
+    const SOURCES = {"hg26": {"label": "Heaven Guardian '26", "url": "https://heaven-guardian.com/last-z-season-2-everfrost-era-guide/"}, "lzg_w": {"label": "Last Z Guides: S2", "url": "https://lastzguides.com/season-2-winter.html"}, "lzg_gw": {"label": "Last Z Guides: Glory War", "url": "https://lastzguides.com/glory-war.html"}, "lzg_cb": {"label": "Last Z Guides: Combat Bldgs", "url": "https://lastzguides.com/season-2-combat-buildings.html"}, "lzg_mig": {"label": "Last Z Guides: Migration", "url": "https://lastzguides.com/state-migration.html"}, "tlg26": {"label": "TheLastGuide '26", "url": "https://last-guide.com/guides/season-2/"}, "r_map": {"label": "Reddit: S2 Map", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1nnzvtc/s2_map/"}, "r_q25": {"label": "Reddit: S2 Mechanics", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1mdip4s/season_2_question/"}, "r_start": {"label": "Reddit: Starter Base", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1nq3jef/new_player_should_our_alliance_base_move_to_near/"}, "r_city": {"label": "Reddit: City Rules", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1mgavjy/city_take_over_rules_and_prerequisites/"}, "r_creq": {"label": "Reddit: S2 City Reqs", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1u6pg66/requirements_for_capturing_cities_s2/"}, "r_shield": {"label": "Reddit: City Shields", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1n6nrzz/city_protection_timelines_for_season_2/"}, "r_left": {"label": "Reddit: What Stays", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1pn2mke/whats_gonna_left_after_season/"}, "r_tips25": {"label": "Reddit: S2 Tips '25", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1o1hrtc/season_2_tips/"}, "r_ac25": {"label": "Reddit: AC Order", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1n98zls/alliance_center/"}, "r_acloc": {"label": "Reddit: AC Locations", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1pmj69i/best_location_for_ac1_ac2_ac3_buildings/"}, "r_quick26": {"label": "Reddit: S2 Reset '26", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1swpfg8/super_quick_season_23_question/"}, "r_vr": {"label": "Reddit: Virus Resist", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1upsuow/what_exactly_is_the_use_for_getting_virus/"}, "r_5d": {"label": "Reddit: Everfrost Tips", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1s45a3i/5_days_until_everfrost_era_season_2_any_tips/"}, "r_ac26": {"label": "Reddit: S2 AC '26", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1w58lg2/season_2_alliance_center/"}, "r_s3": {"label": "Reddit: Alliance Start", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1qoriy8/start_of_s3_as_an_alliance/"}, "r_tips26": {"label": "Reddit: S2 Tips '26", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1stnp9y/any_tips_for_s2/"}, "r_miss": {"label": "Reddit: GW Missiles", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1w5019j/for_gods_sake_change_the_way_glory_wars_work/"}, "r_ac13": {"label": "Reddit: AC Defense", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1qc0ese/in_season_2_how_are_alliance_center_1_and_3_can/"}, "r_s1end": {"label": "Reddit: Post-S1 Timer", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1o5gfgc/first_s1_timer_ends_what_happens_after_that/"}, "r_clock": {"label": "Reddit: S2 Clock", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1oom08m/s2_clock/"}, "r_cool": {"label": "Reddit: S1 Cooldown", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1pi93v2/the_cooldown_period_after_season_1_ends/"}, "r_timing": {"label": "Reddit: S2 Timing", "url": "https://www.reddit.com/r/LastZShooterRun/comments/1rwbiik/timing_of_new_season/"}, "hexhq": {"label": "HΞXHQ: State Ruler", "url": "https://hexhq.blog/state-ruler/guide"}};
+    const DATA = {"en": {"langName": "English", "badge": "SERVER #792 • R4 STRATEGY BRIEF", "title": "Season 2: Everfrost Era — R4 Operations Manual", "subtitle": "Evidence-based placement, city progression, Alliance Center rules, and Glory War defense. Every fact is linked directly to its source.", "nav": [{"id": "launch", "label": "1. Launch & Cities"}, {"id": "ac", "label": "2. Alliance Center"}, {"id": "glory", "label": "3. Glory War Meta"}, {"id": "verdict", "label": "4. Verdict: Lv.1 vs Lv.4"}, {"id": "plan", "label": "5. W1–W4 Plan & Checklist"}], "sourceNote": "Source discrepancies are flagged explicitly in yellow callouts — verify live timers in-game on Day 1.", "sec1": {"heading": "4. Core R4 Verdict: Do Not Start at Lv. 4", "verdictTitle": "STRATEGIC DECISION", "verdictText": "Place the Day 1 Rally Point and AC1 near an agreed Lv. 1 city — NOT at our old Lv. 4 spot. Keep the Lv. 4 location as a Phase 2 move (Week 3–4) only if it offers mountain cover for Glory War and we secure the territory chain to reach it.", "verdictSrc": ["r_start", "r_quick26", "r_ac26"], "tableHeaders": ["Criteria", "Start near Lv. 1 City (Recommended)", "Start directly at Lv. 4 City"], "rows": [{"c0": "Day 1 Map Reset", "c1": "All players are auto-moved to the outskirts. Dropping the Alliance Rally Point near Lv. 1 gathers the hive without burning teleports.", "c2": "Forces members to burn teleports into the interior while remaining isolated from the outer Lv. 1 unlock ring.", "src": ["r_quick26", "r_start"]}, {"c0": "Early City Captures", "c1": "Short marches to Lv. 1 and Lv. 2 as soon as initial shields drop; fast capture and defense against rivals.", "c2": "Long marches back to the outskirts to take Lv. 1; active fighters still have to teleport out anyway.", "src": ["r_start", "r_city"]}, {"c0": "Monster Farming", "c1": "Zero penalty. Frostbane and Snow Leopard levels depend on Virus Resistance (Bio Lab + Support Mastery), not map proximity to Lv. 4.", "c2": "Zero farming advantage. Standing near a locked Lv. 4 city does not unlock higher-level seasonal monsters.", "src": ["hg26", "lzg_w", "r_vr"]}, {"c0": "Relocation Cost Later", "c1": "Moving AC1 later costs 100,000 alliance stones. Zero building levels are lost; personal S2 buildings simply return to inventory.", "c2": "Saves 100k stones only if another alliance doesn't block our chain or claim the Lv. 4 city first.", "src": ["r_ac26", "r_tips25"]}]}, "sec2": {"heading": "1. S2 Timing, Map Reset & City Progression", "items": [{"title": "Everfrost Theme & No Pre-S2 Migration", "text": "Servers #321+ (including #792) skip the retired Desert map and enter Season 2: Everfrost Era (snow/ice mechanics, no tile-capture system). State Migration unlocks only AFTER Season 2, not between S1 and S2.", "src": ["tlg26", "lzg_w", "lzg_mig"]}, {"title": "Launch Signal & Off-Season Gap", "text": "Season 2 starts when a 96-hour (4-day) Everfrost countdown expires — typically Wednesday ~06:00 Apocalypse Time, either after the 1st or 2nd post-S1 State Ruler (SvS) round. Until that countdown icon appears, there is no S2 tab.", "src": ["r_s1end", "r_clock", "r_cool", "r_timing"]}, {"title": "Full City Wipe & Map-Edge Teleport (Personal Progress Stays)", "text": "Every single captured city resets to neutral (same coordinates; mountains turn into frozen lakes/snow terrain), and EVERY player's HQ is automatically teleported out to the map edges. We cannot hold onto our current cities through the transition — we must agree internally whether to reclaim our current cities or pick a new path, and coordinate city claims with other #792 alliances beforehand. Personal HQ buildings, heroes, tech, troops, gear, and standard resources remain untouched.", "src": ["r_map", "r_left", "lzg_w", "r_quick26"]}, {"title": "Day 1 Rally Point Protocol", "text": "Assign ONE R4/R5 to log in first right after reset and place the Alliance Rally Point near our target Lv. 1 city. Everyone else logs in after the green light — the game automatically spawns them around the Rally Point with zero teleports spent.", "src": ["r_quick26"]}, {"title": "Strict Adjacency Chain & Daily Cap", "text": "Alliances must capture a Lv. 1 city first. Every next city must border existing alliance territory and requires holding the previous tier (Lv. 2 needed for Lv. 3; once Lv. 2 is taken, Lv. 1 can be abandoned in 10 minutes via Alliance → Buildings → Cities). Cap: max 1 city capture per day.", "src": ["r_city", "r_creq", "hg26"]}, {"title": "Season Rewards & Mastery Reset Trick", "text": "End-of-season rewards count ONLY the single highest-level city owned (holding extra lower cities adds no reward tier). Late-season alliances drop and re-capture a high city right across daily reset for bonus Mastery points.", "src": ["r_q25", "r_5d"]}], "conflict": {"label": "SOURCE DISCREPANCY — INITIAL CITY SHIELD DURATION", "text": "Recent 2026 Everfrost player reports state initial city shields drop after 3–4 days, while older 2025 S2 threads cite ~2 weeks followed by weekly tier unlocks. Check the exact unlock timers directly on map cities on Day 1.", "src": ["r_quick26", "r_start", "r_shield"]}, "resetAlert": {"label": "CRITICAL S2 RESET — IMMEDIATE R4 ACTION REQUIRED", "text": "ALL alliance cities reset to neutral and ALL player HQs are automatically teleported to the map edges (outskirts) when Season 2 starts. Because nobody keeps their current territory, R4 must act before launch: (1) decide internally which cities we will target — including whether we will try to reclaim the exact same cities we hold right now or take a new route from Lv. 1; and (2) negotiate city claims and expansion borders with other alliances on #792 in advance.", "src": ["r_map", "r_quick26", "r_city", "lzg_w"]}}, "sec3": {"heading": "2. Alliance Center (AC1–AC3) Placement & Relocation Rules", "items": [{"title": "No Map-Edge / Corner Exploit", "text": "Developers converted the map perimeter into a non-placement zone. You must place AC at least 9–10 tiles away from the map border. Natural terrain (mountains / obstacles) is now the best anchor if defending solo.", "src": ["r_ac26", "r_s3"]}, {"title": "Build Sequence, Day 1 Unlocks & Free Builder Queues", "text": "AC1 built on Day 1 unlocks 2 Smart Greenhouses per member (followed by Bio Lab). Because early S2 structures use standard builder queues, all members should avoid starting long HQ/base upgrades right before launch and ensure their builders are free when the 96h countdown hits zero. AC2 cannot be placed until AC1 reaches 100% durability; AC3 cannot be placed until AC2 reaches 100%. AC3 later unlocks Icy Arsenal combat buildings.", "src": ["hg26", "r_ac26", "lzg_w", "lzg_cb"]}, {"title": "Lossless Relocation (100k Alliance Stones)", "text": "R4/R5 can demolish and rebuild any AC elsewhere for 100,000 alliance stones. Zero member building levels are lost (active upgrades keep counting in the background); linked personal buildings return to players' inventories until AC is rebuilt.", "src": ["r_ac26", "r_tips25"]}, {"title": "Demolition Order Rule (AC3 → AC2 → AC1)", "text": "Demolishing AC1 alone does NOT erase AC2/AC3. However, if relocating all three centers, demolish in reverse order (AC3 → AC2 → AC1) so AC3 isn't blocked waiting for AC2 to rebuild to 100%.", "src": ["r_ac25"]}, {"title": "Ignore Old Desert Tile Guides", "text": "Any guide recommending a 'Lv. 1 / Lv. 7 / Lv. 10 tile triangle' around a Lv. 4–6 city applies ONLY to the retired Desert S2 (#1–320). Everfrost (#792) has no resource tiles.", "src": ["tlg26", "r_map"]}], "conflicts": [{"label": "SOURCE DISCREPANCY — AC1 TERRITORY REQUIREMENT", "text": "Last Z Guides states AC1 requires alliance territory while AC2/AC3 can go anywhere. However, 2026 Everfrost players consistently place AC1 on Day 1 (while all cities are shielded) and freely relocate it across the map (even around the Capital during SvS). Verify Day 1 placement live before committing.", "src": ["lzg_gw", "hg26", "r_ac26"]}, {"label": "SOURCE DISCREPANCY — REBUILD COOLDOWN", "text": "2026 Everfrost reports cite a 2-hour cooldown to re-place removed/destroyed seasonal buildings, whereas older S2 guides list 4 hours.", "src": ["r_quick26", "lzg_gw"]}]}, "sec4": {"heading": "3. Glory War Meta & Missile Counterplay", "items": [{"title": "Schedule, Stakes & Personal Cap", "text": "Weekly 1-hour battle on Tuesdays (09:00, 18:00, or 22:30/23:00 Apocalypse Time). Monday declaration costs 5,000 diamonds. Winner steals 20% of loser's seasonal points; destroying enemy AC1 triggers instant victory. Personal max-reward cap is 2.4M points — once capped, members switch to defense.", "src": ["lzg_gw", "hg26"]}, {"title": "HQ Immunity & Missile Mechanics", "text": "Player HQs CANNOT be attacked during Glory War (Tank vs. Tank and seasonal buildings only) UNLESS an enemy missile hits. When an enemy arms a missile, their coordinates broadcast in World Chat — rallying and destroying that HQ twice cancels the launch. A landed missile clears all small buildings around AC1, opens teleport slots, and unlocks HQ attacks.", "src": ["r_tips26", "r_miss", "lzg_gw"]}, {"title": "Current Best Defense: Minimal Defense Meta", "text": "Hours before Glory War, R4/R5 demolish AC2, AC3, and all small S2 buildings around AC1 so enemies cannot farm easy points or clear teleport pockets. Pack the fully upgraded AC1 tightly inside a ring of member HQs and farm accounts. Some alliances even move AC1 into their city center for the 1-hour fight, then rebuild afterward.", "src": ["r_acloc", "r_s3", "r_ac13", "lzg_gw"]}, {"title": "Cross-Alliance Server Defense", "text": "Friendly alliances on #792 whose Glory War timeslot does not overlap with ours can reinforce AC1 defense (TvT) and rally enemy missile HQs.", "src": ["r_acloc", "lzg_gw"]}], "conflict": {"label": "SOURCE DISCREPANCY — FIRST GLORY WAR WEEK", "text": "TheLastGuide lists Glory War starting in Week 3, while March 2026 Everfrost players report Week 4. Either way, R4 has at least 2–3 full weeks before AC1 needs its final war position.", "src": ["tlg26", "r_5d"]}}, "sec5": {"heading": "5. Week 1–4 R4 Execution Plan & Checklist", "planHeaders": ["Phase", "R4 Directive", "Why / Key Numbers"], "planRows": [{"c0": "Pre-Launch (Now)", "c1": "City Planning & Diplomacy: Because all cities reset and everyone spawns at the map edges, decide internally which cities we will take (whether to reclaim the exact same cities we currently hold or choose a new route from Lv. 1) and negotiate city claims with other #792 alliances now. Brief members to hoard Fuel (stop extra boomers; buy Black Market fuel; hit Fury Lord) and keep builder queues FREE right before S2 launches (do not start multi-day upgrades right before Wednesday).", "c2": "Keep spending Badges (Wed VS) and Power Cores (Thu VS) normally — they do not build Day 1 S2 structures. Early S2 buildings (Smart Greenhouses & Bio Lab) need free builders immediately on Day 1. Early diplomacy prevents Day 1–4 collisions over starter Lv. 1 cities and corridors.", "src": ["lzg_w", "hg26", "r_5d", "r_city"]}, {"c0": "Day 1 Launch", "c1": "One designated R4/R5 enters first → drops Rally Point near target Lv. 1 (≥10 tiles off map edge) → signals alliance to log in → builds AC1 immediately so everyone starts Smart Greenhouses & Bio Lab with free builders.", "c2": "Zero teleport waste; unlocks 2 Smart Greenhouses per member on Day 1. Early S2 structures are gated by Frost Cores/Ice Bloom and free builder queues — keep builders free right before Wednesday launch and hold flexible speed-ups for Bio Lab bottlenecks.", "src": ["r_quick26", "hg26", "r_ac26", "lzg_w"]}, {"c0": "Weeks 1–2 (Economy)", "c1": "Enforce daily order: finish ALL Frostbanes first (30/day W1, then 15/day with 2x drops), then Snow Leopards for First Clear. Frozen Rescue (10/day): Deer (300 badges + 30 fuel) or Mammoth (2 weapon shards). Yeti: 2/day (5 on Mondays). Skip Combat Buildings early.", "c2": "Frostbanes drop 2x Frost Cores vs. Leopards. Target Bio Lab 26 (with Support Mastery +5 VR) or Bio Lab 28–29 (if Combat Mastery) to clear Lv. 60 Frostbanes. Note: one source cites 30/day Frostbanes for 2 weeks; one guide cites bonus Yeti on Sunday.", "src": ["hg26", "lzg_w", "r_5d", "tlg26"]}, {"c0": "Weeks 3–4 (Lv. 4 & War)", "c1": "Climb chain Lv. 1 → Lv. 2 → Lv. 3 → Lv. 4. During Arctic Ice Pits, place HQs on ice (3x points) and KILL the boss (damage alone doesn't win). Before first Glory War, audit our Lv. 4 mountain spot and relocate AC1 for 100k stones.", "c2": "No wasted weeks parked at a locked Lv. 4 city; AC1 moves cleanly to a verified defensive anchor right before Glory War begins.", "src": ["r_city", "r_5d", "r_ac26", "lzg_gw"]}], "checklistTitle": "Interactive R4 Readiness Checklist (Saved Locally)", "resetBtn": "Reset Checklist", "checks": [{"id": "c1", "text": "Internal decision & Diplomacy: Decide whether to reclaim our current S1 cities or pick a new route from Lv. 1, and negotiate city claims with other #792 alliances before launch", "src": ["r_map", "r_quick26", "r_city"]}, {"id": "c2", "text": "Designate the exact R4/R5 who logs in first on Wednesday launch to drop Alliance Rally Point (≥10 tiles from edge)", "src": ["r_quick26", "r_ac26"]}, {"id": "c3", "text": "Brief members: Hoard Fuel now, keep normal VS spending for Badges (Wed) / Power Cores (Thu), and free up builders right before S2 starts (no long upgrades into launch day)", "src": ["lzg_w", "hg26", "r_5d"]}, {"id": "c4", "text": "Day 1: Build AC1 immediately so everyone places 2 Smart Greenhouses; verify live city shield unlock timers", "src": ["hg26", "r_shield"]}, {"id": "c5", "text": "Week 1–2: Enforce Frostbanes before Snow Leopards, Bio Lab rush to 26–29, hold off on Command Post / Icy Arsenal / Icy Fort", "src": ["hg26", "lzg_w"]}, {"id": "c6", "text": "Pre-Glory War (W3–W4): Scout mountain cover near Lv. 4, relocate AC1 (100k stones), demolish AC2/AC3/small buildings pre-battle, assign missile-cancel rally lead", "src": ["r_ac26", "lzg_gw", "r_miss"]}]}, "footer": "R4 Internal Reference • Server #792 Everfrost Era • Every claim is linked inline to community guides and veteran server reports.", "speculation": {"badge": "SPECULATION • SERVER #792 LAUNCH ESTIMATE", "title": "Projected Season 2 Launch Window (Based on #792 Timers)", "disclaimer": "No public calendar exists for Server #792. Dates below are an R4 estimate derived from our post-S1 state (S1 timer ended, S1 city rewards already distributed) and the 2-week State Ruler (SvS) Capital Clash cycle (Saturdays 12:00 AT / 14:00 UTC).", "disclaimerSrc": ["hexhq", "r_s1end", "r_clock", "r_cool"], "pickerLabel": "Anchor Date — Next Round 1 Capital Clash (Saturday):", "pickerHint": "Adjust this Saturday date if needed — both scenarios recalculate automatically (saved locally).", "scenarios": {"aTitle": "Scenario A — Faster Launch (After Round 1 SvS)", "aTrigger": "96h Everfrost icon appears ~1 day before or right after Round 1 Capital Clash.", "aSrc": ["r_s1end"], "bTitle": "Scenario B — Full 2-Round SvS Cycle (Most Common)", "bTrigger": "Server finishes Round 1 & Round 2 Capital Clash; 96h icon appears right after Round 2.", "bSrc": ["r_clock", "r_cool", "r_timing"]}, "labels": {"clash1": "Round 1 Capital Clash", "clash2": "Round 2 Capital Clash", "icon": "Expected 96h S2 Icon", "launch": "Projected S2 Launch", "launchTime": "Wed ~06:00 AT (08:00 UTC)", "launchNoteB": "Wed ~06:00 AT (isolated servers saw Tue ~08:00 AT)", "confirmTitle": "HOW TO CONFIRM WHICH SCENARIO #792 GETS:", "confirmText": "Check the home screen on the evening of Round 1 Capital Clash (Saturday). If the 96-hour Everfrost countdown icon appears, Scenario A is locked (launch in ~4 days). If no icon appears, expect Scenario B (+1 week for Round 2)."}}}, "zh": {"langName": "中文", "badge": "792区 • R4 战略简报", "title": "第二赛季：永霜纪元 (Everfrost Era) — R4 作战手册", "subtitle": "基于实证的落位、攻城路线、联盟中心 (AC) 规则与荣耀之战 (Glory War) 防御策略。每条信息均附有直达来源链接。", "nav": [{"id": "launch", "label": "1. 开服重置与攻城"}, {"id": "ac", "label": "2. 联盟中心 (AC1–3)"}, {"id": "glory", "label": "3. 荣耀之战版本战术"}, {"id": "verdict", "label": "4. 核心结论：1级城 vs 4级城"}, {"id": "plan", "label": "5. 1–4周计划与清单"}], "sourceNote": "不同来源存在差异的信息已用黄色提示框明确标出，第1天进服后请以游戏内实时倒计时为准。", "sec1": {"heading": "4. R4 核心结论：第1天不要落位在4级城", "verdictTitle": "战略决定", "verdictText": "第1天应将联盟集结点 (Rally Point) 和 AC1 建在协商好的 1级城附近，不要直接落位在原来的4级城。将4级城位置保留作为第2阶段（第3–4周）的迁移目标，且前提是该处具备荣耀之战所需的山地掩体并能顺利连地打通。", "verdictSrc": ["r_start", "r_quick26", "r_ac26"], "tableHeaders": ["评估维度", "开局落位 1级城附近（推荐）", "开局直接落位 4级城附近"], "rows": [{"c0": "第1天地图重置", "c1": "所有玩家都会被自动移至地图外围。在1级城旁放置联盟集结点，成员上线自动聚集，零迁城消耗。", "c2": "成员被迫消耗迁城道具飞往内圈，且远离首批解锁的外圈1级城。", "src": ["r_quick26", "r_start"]}, {"c0": "前期攻城效率", "c1": "初始护盾一消失即可短距离行军拿下1级城和2级城，抢城与防守反应极快。", "c2": "打1级城需长距离往返外圈，主力战力最终仍不得不耗费迁城飞回外围。", "src": ["r_start", "r_city"]}, {"c0": "赛季打野收益", "c1": "毫无劣势。冰霜怪 (Frostbanes) 和雪豹 (Snow Leopards) 等级取决于病毒抗性 (Bio Lab + 辅助专精)，与是否靠近4级城无关。", "c2": "没有任何打野加成。守在未解锁的4级城旁边并不会刷出更高等级的赛季野怪。", "src": ["hg26", "lzg_w", "r_vr"]}, {"c0": "后期迁移成本", "c1": "后期重迁 AC1 仅需 10万联盟石 (alliance stones)。所有成员建筑等级零损失，个人赛季建筑仅退回背包重新摆放。", "c2": "只有在没有其他联盟截断路线或抢先拿下该4级城的情况下，才能省下这10万联盟石。", "src": ["r_ac26", "r_tips25"]}]}, "sec2": {"heading": "1. S2 开启时间、地图重置与攻城规则", "items": [{"title": "永霜纪元版本 & 暂无跨服移民", "text": "321区及以上（含792区）跳过旧版沙漠地图，直接进入第二赛季：永霜纪元 (Everfrost Era，冰雪机制，无占格 tiles 玩法)。跨服移民 (State Migration) 仅在 S2 结束后才开放，S1 与 S2 之间不会开放。", "src": ["tlg26", "lzg_w", "lzg_mig"]}, {"title": "开启信号与休赛期间隔", "text": "主界面出现 96小时（4天）Everfrost 倒计时并在归零后正式开服——通常为周三 ~06:00 游戏时间 (Apocalypse Time)，时间点位于 S1 后第1轮或第2轮州长战 (State Ruler/SvS) 之后。倒计时出现前不会显示 S2 入口。", "src": ["r_s1end", "r_clock", "r_cool", "r_timing"]}, {"title": "全城清零与强制迁至边缘（个人进度完整保留）", "text": "所有已占领城市都会彻底重置为中立（坐标不变，山脉变为冰湖/雪地地形），且全体玩家基地会被自动传送至地图边缘。我们无法跨赛季保留现有城市，因此必须提前在盟内决定是否夺回当前城市或改选新路线，并与792区其他联盟提前谈妥城市归属。个人基地建筑、英雄、科技、部队、装备和常规资源全部保留。", "src": ["r_map", "r_left", "lzg_w", "r_quick26"]}, {"title": "第1天集结点 (Rally Point) 操作规范", "text": "指定一名 R4/R5 在开服重置后第一时间上线，于目标1级城附近放置联盟集结点。其余成员待通知后再上线，系统会自动将其基地生成在集结点周围，无需消耗迁城道具。", "src": ["r_quick26"]}, {"title": "严格连地机制与每日上限", "text": "必须先占领1级城。后续每座城必须与现有领地接壤，且需持有前一级城市（打3级城必须先有2级城；拿下2级城后可在 Alliance → Buildings → Cities 花10分钟放弃1级城）。每日最多占领 1 座城市。", "src": ["r_city", "r_creq", "hg26"]}, {"title": "赛季结算与专精刷分技巧", "text": "赛季结算奖励仅按所持有的「最高等级单座城市」计算（多占低级城不叠加奖励档位）。赛季中后期部分联盟会在每日重置前放弃高级城、重置后立即重占以刷取专精 (Mastery) 积分。", "src": ["r_q25", "r_5d"]}], "conflict": {"label": "来源差异 — 初始城市护盾时长", "text": "2026年最新 Everfrost 玩家报告称初始城市护盾持续 3–4 天后解除，而2025年旧帖提及约 2 周后按周逐级解锁。第1天进服后请直接点击地图城市核对实时倒计时。", "src": ["r_quick26", "r_start", "r_shield"]}, "resetAlert": {"label": "关键提示：S2 全面重置 — R4 必须立即行动", "text": "第二赛季开启时，全服所有已占领城市都会重置为中立，且所有玩家基地都会被自动传送至地图边缘（外围）。由于现有领地全部清零，R4 必须在开服前完成两件事：(1) 内部敲定目标城市——明确是否尝试夺回我们目前持有的同批城市，还是从1级城重新规划路线；(2) 提前与792区其他联盟协商城市归属与扩张边界。", "src": ["r_map", "r_quick26", "r_city", "lzg_w"]}}, "sec3": {"heading": "2. 联盟中心 (AC1–AC3) 建造与迁移规则", "items": [{"title": "禁止贴边 / 角落建城", "text": "官方已将地图边缘设为禁建区 (non-placement zone)，AC 必须距离地图边界至少 9–10 格。若单盟防守，利用山地或地形障碍作为天然屏障是目前最佳选择。", "src": ["r_ac26", "r_s3"]}, {"title": "建造顺序、第1天解锁与预留空闲建筑队列", "text": "第1天建成 AC1 即可为每位成员解锁 2座智能温室 (Smart Greenhouse) 及后续的生物实验室 (Bio Lab)。由于赛季前期建筑同样占用常规建筑队列 (builders)，全员在开服前应避免开启耗时数天的主城/基地大升级，务必确保96小时倒计时归零时有空闲建筑工人可立刻动工。AC1 耐久达 100% 后才可放 AC2，AC2 达 100% 后才可放 AC3。AC3 后期用于解锁冰霜兵工厂 (Icy Arsenal) 等战斗建筑。", "src": ["hg26", "r_ac26", "lzg_w", "lzg_cb"]}, {"title": "无损迁移（10万联盟石）", "text": "R4/R5 可随时拆除 AC 并在别处重建，费用为 100,000 联盟石。成员建筑等级完全保留（进行中的升级后台继续计时），个人建筑仅暂时退回背包，待 AC 建好后重新摆出即可。", "src": ["r_ac26", "r_tips25"]}, {"title": "拆除顺序规则 (AC3 → AC2 → AC1)", "text": "单独拆除 AC1 不会导致 AC2/AC3 消失；但若需整体迁移三座中心，请严格按 AC3 → AC2 → AC1 顺序拆除，避免 AC3 因等待 AC2 建满 100% 而被卡住。", "src": ["r_ac25"]}, {"title": "切勿套用旧版沙漠占格攻略", "text": "任何提到在 4–6 级城旁寻找“1/7/10级资源格 (tiles) 三角位”的攻略仅适用于已退役的沙漠赛季（1–320区），792区永霜纪元已彻底取消资源格机制。", "src": ["tlg26", "r_map"]}], "conflicts": [{"label": "来源差异 — AC1 领地限制", "text": "Last Z Guides 称 AC1 需建在联盟领地内而 AC2/AC3 可任选地点；但 2026 年 Everfrost 实战反馈显示 AC1 在第1天（全城带盾时）即可建造，且可全图自由迁移（甚至在 SvS 时围在首都周围卡位）。第1天请直接在地图上实测选点。", "src": ["lzg_gw", "hg26", "r_ac26"]}, {"label": "来源差异 — 重建冷却时间", "text": "2026 年 Everfrost 玩家报告称拆除/被毁的赛季建筑冷却为 2 小时，而旧版 S2 攻略记录为 4 小时。", "src": ["r_quick26", "lzg_gw"]}]}, "sec4": {"heading": "3. 荣耀之战 (Glory War) 版本战术与防导弹", "items": [{"title": "时间、赌注与个人积分上限", "text": "每周二进行 1 小时战斗（游戏时间 09:00、18:00 或 22:30/23:00）。周一宣战需 5,000 钻石。胜方掠夺败方 20% 赛季积分；摧毁敌方 AC1 直接判胜。个人满额奖励上限为 240万分，刷满后成员应立即转入防守。", "src": ["lzg_gw", "hg26"]}, {"title": "基地免疫与导弹拦截机制", "text": "荣耀之战期间默认禁止攻打玩家基地（仅限战车对拼和攻击赛季建筑），除非敌方导弹 (missile) 命中。敌方启动导弹时世界频道会播报其坐标——集结 (rally) 击破该基地两次即可中止发射。导弹一旦命中，将清除 AC1 周围所有小建筑、打开迁城空位并解锁攻城打基地。", "src": ["r_tips26", "r_miss", "lzg_gw"]}, {"title": "当前最强防线：极简防御 (Minimal Defense)", "text": "开战前数小时，R4/R5 主动拆除 AC2、AC3 及 AC1 周围所有小型 S2 建筑（防止敌方刷分和腾出迁城位），仅保留满级 AC1 并用成员主号及小号基地严密包围。部分联盟甚至在开战当天将 AC1 暂迁至己方城市中心，战后再迁回。", "src": ["r_acloc", "r_s3", "r_ac13", "lzg_gw"]}, {"title": "本服跨盟协防", "text": "792区其他战斗时段不冲突的友盟，可以在战时协助驻防 AC1（战车对拼）并帮忙集结打断敌方导弹基地。", "src": ["r_acloc", "lzg_gw"]}], "conflict": {"label": "来源差异 — 首场荣耀之战周次", "text": "TheLastGuide 标注第3周开启荣耀之战，而2026年3月 Everfrost 玩家报告为第4周开启。无论哪种，R4 至少有 2–3 周的发育期，无需第1天就定死最终战位。", "src": ["tlg26", "r_5d"]}}, "sec5": {"heading": "5. 第 1–4 周 R4 执行计划与检查清单", "planHeaders": ["阶段", "R4 指令", "核心逻辑与关键数值"], "planRows": [{"c0": "开服前（现在）", "c1": "城市规划与外交：由于全城重置且全员被传至地图边缘，盟内需立刻敲定目标城市（决定是否尝试夺回我们目前持有的同批城市，还是从1级城另选路线），并提前与792区其他联盟协商城市归属。同时通知全员囤积体力/燃油 (Fuel)（停打多余 Boomer、黑市买油、打 Fury Lord），并在 S2 开服前预留空闲建筑工人（周三前切勿开启耗时数天的大建筑升级）。", "c2": "徽章 (Badges，周三 VS) 和能源核心 (Power Cores，周四 VS) 照常按 VS 节奏使用，它们不用于第1天赛季建筑。第1天的智能温室和生物实验室需要立即可用的空闲建筑队列。提前外交可避免开局抢占1级城和扩张通道时发生内耗冲突。", "src": ["lzg_w", "hg26", "r_5d", "r_city"]}, {"c0": "第1天开服", "c1": "指定一名 R4/R5 最先上线 → 在目标1级城旁（距边界≥10格）放集结点 → 通知全员上线 → 当天立刻建造 AC1，让全员用空闲建筑工人马上建造智能温室和生物实验室。", "c2": "零迁城损耗；全员第1天解锁 2座智能温室。前期赛季建筑主要受冰霜核心/冰花和建筑队列限制——周三开服前务必清空建筑队列，并预留通用加速应对 Bio Lab 瓶颈。", "src": ["r_quick26", "hg26", "r_ac26", "lzg_w"]}, {"c0": "第 1–2 周（发育期）", "c1": "强制每日顺序：先打满全部冰霜怪 Frostbanes（第1周30次/天，之后15次/天双倍掉落），再打雪豹拿首通。冰原救援 (10次/天)：优先鹿 (300徽章+30油) 或猛犸 (2武器碎片)。雪人 Yeti：2次/天（周一5次）。前期跳过战斗建筑。", "c2": "Frostbanes 掉落的冰霜核心是雪豹的2倍。目标先冲 Bio Lab 26级（配辅助专精+5抗性）或 28–29级（若转战斗专精）以击杀60级冰霜怪。注：有来源称30次/天持续两周，另有一攻略称周日有额外雪人。", "src": ["hg26", "lzg_w", "r_5d", "tlg26"]}, {"c0": "第 3–4 周（4级城与开战）", "c1": "按 1级→2级→3级→4级链式推进。冰坑活动 (Arctic Ice Pits) 期间基地放冰面上拿3倍分，且必须击杀 Boss（仅靠高伤害不胜）。首场荣耀之战前评估4级城旁山地，花10万联盟石迁移 AC1。", "c2": "避免开局数周干等未解锁的4级城；在荣耀之战前将 AC1 精准落位于实战验证过的防守点。", "src": ["r_city", "r_5d", "r_ac26", "lzg_gw"]}], "checklistTitle": "R4 战前准备检查清单（自动保存至本地）", "resetBtn": "重置清单", "checks": [{"id": "c1", "text": "内部决策与外交：决定是否夺回当前 S1 同批城市或从1级城重选路线，并在开服前与792区其他联盟谈妥城市归属", "src": ["r_map", "r_quick26", "r_city"]}, {"id": "c2", "text": "指定周三开服后首位上线的 R4/R5，负责在距边界≥10格处放置联盟集结点", "src": ["r_quick26", "r_ac26"]}, {"id": "c3", "text": "全员通知：立刻囤积燃油 (Fuel)，徽章（周三）/能源核心（周四）照常打 VS，并在 S2 开服前清空建筑队列确保工人空闲（勿开启跨开服日的长升级）", "src": ["lzg_w", "hg26", "r_5d"]}, {"id": "c4", "text": "第1天：立刻建造 AC1 解锁2座智能温室，并核实地图上各等级城市的真实破盾时间", "src": ["hg26", "r_shield"]}, {"id": "c5", "text": "第1–2周：督促先清完 Frostbanes 再打雪豹，优先冲 Bio Lab 26–29级，暂缓建造战斗建筑", "src": ["hg26", "lzg_w"]}, {"id": "c6", "text": "首场荣耀之战前 (第3–4周)：勘察4级城山地掩体、花10万石迁移 AC1、战前拆 AC2/AC3 及小建筑、指定反导弹集结指挥", "src": ["r_ac26", "lzg_gw", "r_miss"]}]}, "footer": "R4 内部参考 • 792区永霜纪元 • 每条规则均已在正文旁附带社区攻略与老区实战原帖链接。", "speculation": {"badge": "推测预估 • 792区开服窗口", "title": "第二赛季开服时间推算（基于792区当前数据）", "disclaimer": "官方并未公布792区的固定开服日历。以下日期为 R4 根据本区现状（S1 倒计时已结束、S1 城市奖励已发放）以及2周制州长战 (State Ruler/SvS) 首都争夺战周期（周六 12:00 AT / 14:00 UTC）推算出的预估窗口。", "disclaimerSrc": ["hexhq", "r_s1end", "r_clock", "r_cool"], "pickerLabel": "基准日期 — 下一次第1轮首都战 (周六)：", "pickerHint": "如有偏差可直接修改此周六日期，两种方案的推算日期将自动更新（本地保存）。", "scenarios": {"aTitle": "方案 A — 较快开启（第1轮 SvS 之后）", "aTrigger": "96小时 Everfrost 倒计时图标在第1轮首都战前1天或结束后立刻出现。", "aSrc": ["r_s1end"], "bTitle": "方案 B — 完整2轮 SvS 周期（最常见）", "bTrigger": "本区打完第1轮和第2轮首都战后，第2轮结束立刻出现96小时倒计时图标。", "bSrc": ["r_clock", "r_cool", "r_timing"]}, "labels": {"clash1": "第1轮首都战", "clash2": "第2轮首都战", "icon": "预计出现96h图标", "launch": "预计 S2 开服", "launchTime": "周三 ~06:00 AT (08:00 UTC)", "launchNoteB": "周三 ~06:00 AT（少数区曾为周二 ~08:00 AT）", "confirmTitle": "如何现场确认792区走哪种方案：", "confirmText": "在第1轮首都战当天（周六晚）观察主界面：如果出现96小时 Everfrost 倒计时图标，则锁定方案 A（约4天后开服）；如果未出现，则走方案 B（需再打1周第2轮 SvS）。"}}}, "th": {"langName": "ไทย", "badge": "เซิร์ฟเวอร์ #792 • คู่มือกลยุทธ์ R4", "title": "Season 2: Everfrost Era — คู่มือปฏิบัติการ R4", "subtitle": "แผนการวางตำแหน่ง การยึดเมือง กฎ Alliance Center และกลยุทธ์ป้องกัน Glory War อ้างอิงจากแหล่งข้อมูลจริงพร้อมลิงก์กำกับทุกข้อ", "nav": [{"id": "launch", "label": "1. การรีเซ็ตและยึดเมือง"}, {"id": "ac", "label": "2. กฎ Alliance Center"}, {"id": "glory", "label": "3. เมต้า Glory War"}, {"id": "verdict", "label": "4. ข้อสรุป: เมือง Lv.1 vs Lv.4"}, {"id": "plan", "label": "5. แผนสัปดาห์ 1–4 & เช็กลิสต์"}], "sourceNote": "จุดที่แหล่งข้อมูลต่างกันจะแสดงไว้ในกรอบสีเหลืองอย่างชัดเจน — ควรตรวจเวลาจริงในเกมอีกครั้งในวันเปิดซีซัน", "sec1": {"heading": "4. ข้อสรุปสำหรับ R4: อย่าเริ่มวางฐานที่เมือง Lv. 4 ตั้งแต่วันแรก", "verdictTitle": "การตัดสินใจเชิงกลยุทธ์", "verdictText": "วันแรกให้วาง Rally Point และ AC1 ใกล้เมือง Lv. 1 ที่ตกลงไว้ — ไม่ใช่วางที่เมือง Lv. 4 เดิม ให้เก็บจุด Lv. 4 ไว้เป็นแผนย้ายระยะที่ 2 (สัปดาห์ที่ 3–4) เฉพาะกรณีที่มีภูเขาบังสำหรับ Glory War และเรายึดเส้นทางไปถึงได้จริง", "verdictSrc": ["r_start", "r_quick26", "r_ac26"], "tableHeaders": ["เกณฑ์พิจารณา", "เริ่มใกล้เมือง Lv. 1 (แนะนำ)", "เริ่มที่เมือง Lv. 4 ทันที"], "rows": [{"c0": "การรีเซ็ตแผนที่วันแรก", "c1": "ผู้เล่นทุกคนถูกย้ายไปขอบแผนที่อัตโนมัติ การวาง Alliance Rally Point ใกล้ Lv. 1 ช่วยรวมรังโดยไม่เปลืองใบวาร์ป", "c2": "บังคับให้สมาชิกเปลืองใบวาร์ปเข้าด้านใน และอยู่ห่างจากวงแหวนเมือง Lv. 1 ที่เปิดให้ยึดก่อน", "src": ["r_quick26", "r_start"]}, {"c0": "การยึดเมืองช่วงต้น", "c1": "เดินทัพใกล้มากเมื่อโล่เมืองตก ยึดและป้องกันเมือง Lv. 1 และ Lv. 2 ได้ไวกว่าคู่แข่ง", "c2": "ต้องเดินทัพไกลกลับไปขอบแผนที่เพื่อตี Lv. 1 สุดท้ายสายสู้ก็ต้องวาร์ปออกไปอยู่ดี", "src": ["r_start", "r_city"]}, {"c0": "การฟาร์มมอนสเตอร์", "c1": "ไม่เสียเปรียบเลย เลเวลของ Frostbane และ Snow Leopard ขึ้นอยู่กับ Virus Resistance (Bio Lab + Support Mastery) ไม่เกี่ยวกับความใกล้เมือง Lv. 4", "c2": "ไม่ได้เปรียบเรื่องฟาร์ม การอยู่ใกล้เมือง Lv. 4 ที่ล็อกอยู่ไม่ได้ปลดล็อกมอนสเตอร์เลเวลสูงขึ้น", "src": ["hg26", "lzg_w", "r_vr"]}, {"c0": "ค่าย้ายทีหลัง", "c1": "ย้าย AC1 ภายหลังใช้แค่ 100,000 alliance stones เลเวลสิ่งก่อสร้างไม่หาย แค่สิ่งก่อสร้างส่วนตัว S2 กลับเข้ากระเป๋ารอวางใหม่", "c2": "ประหยัด 100k stones ได้ก็ต่อเมื่อไม่มีกิลด์อื่นตัดหน้าเส้นทางหรือแย่ง Lv. 4 ไปก่อน", "src": ["r_ac26", "r_tips25"]}]}, "sec2": {"heading": "1. เวลาเปิด S2, การรีเซ็ตแผนที่ และระบบยึดเมือง", "items": [{"title": "ธีม Everfrost และยังไม่มีการย้ายเซิร์ฟเวอร์", "text": "เซิร์ฟเวอร์ #321 ขึ้นไป (รวม #792) ข้ามแผนที่ทะเลทรายเดิมและเข้าสู่ Season 2: Everfrost Era (ระบบหิมะ/น้ำแข็ง ไม่มีระบบยึดช่อง tiles) ส่วน State Migration จะเปิดหลังจบ S2 เท่านั้น ไม่เปิดระหว่าง S1 ไป S2", "src": ["tlg26", "lzg_w", "lzg_mig"]}, {"title": "สัญญาณวันเปิดและช่วงพักซีซัน", "text": "S2 จะเริ่มเมื่อตัวนับถอยหลัง Everfrost 96 ชั่วโมง (4 วัน) หมดลง — มักตรงกับวันพุธ ~06:00 Apocalypse Time หลังจบรอบ SvS (State Ruler) รอบที่ 1 หรือรอบที่ 2 ก่อนไอคอนนี้จะขึ้นจะยังไม่มีหน้าต่าง S2", "src": ["r_s1end", "r_clock", "r_cool", "r_timing"]}, {"title": "ล้างเมืองทั้งหมดและวาร์ปไปขอบแผนที่ (ความก้าวหน้าส่วนตัวอยู่ครบ)", "text": "เมืองที่ยึดไว้ทุกแห่งจะถูกรีเซ็ตเป็นกลางทั้งหมด (พิกัดเดิม ภูเขาเปลี่ยนเป็นทะเลสาบน้ำแข็ง/หิมะ) และฐาน HQ ของผู้เล่นทุกคนจะถูกวาร์ปออกไปที่ขอบแผนที่อัตโนมัติ เราไม่สามารถรักษาเมืองเดิมข้ามซีซันได้ จึงต้องตกลงกันภายในว่าจะยึดคืนเมืองเดิมที่ถืออยู่ตอนนี้หรือเลือกเส้นทางใหม่ พร้อมเจรจาเรื่องเมืองกับกิลด์อื่นใน #792 ล่วงหน้า ส่วนสิ่งก่อสร้างในฐาน ฮีโร่ วิจัย ทหาร อุปกรณ์ และทรัพยากรปกติยังอยู่ครบ", "src": ["r_map", "r_left", "lzg_w", "r_quick26"]}, {"title": "ขั้นตอนวาง Rally Point วันแรก", "text": "กำหนด R4 หรือ R5 เพียง 1 คนเข้าเกมคนแรกทันทีหลังรีเซ็ต เพื่อวาง Alliance Rally Point ใกล้เมือง Lv. 1 เป้าหมาย จากนั้นค่อยแจ้งสมาชิกเข้าเกม ระบบจะดึงทุกคนไปเกิดรอบจุดนัดพบโดยไม่เสียใบวาร์ป", "src": ["r_quick26"]}, {"title": "เงื่อนไขยึดเมืองติดกันและโควตารายวัน", "text": "ต้องยึดเมือง Lv. 1 ก่อน เมืองถัดไปทุกแห่งต้องติดกับเขตแดนที่มีอยู่และต้องถือเมืองระดับก่อนหน้า (ต้องมี Lv. 2 ก่อนยึด Lv. 3; เมื่อได้ Lv. 2 แล้วสามารถปล่อย Lv. 1 ได้ใน 10 นาทีที่ Alliance → Buildings → Cities) ยึดได้สูงสุดวันละ 1 เมือง", "src": ["r_city", "r_creq", "hg26"]}, {"title": "รางวัลจบซีซันและทริกปั๊มแต้ม Mastery", "text": "รางวัลจบซีซันนับเฉพาะเมืองระดับสูงสุดเพียง 1 เมืองที่ถือครอง (ถือเมืองเล็กเพิ่มไม่เพิ่มระดับรางวัล) ช่วงท้ายซีซันบางกิลด์จะปล่อยเมืองสูงก่อนรีเซ็ตแล้วตีคืนหลังรีเซ็ตเพื่อเก็บแต้ม Mastery เพิ่ม", "src": ["r_q25", "r_5d"]}], "conflict": {"label": "ความต่างของแหล่งข้อมูล — ระยะเวลาโล่เมืองเริ่มต้น", "text": "รายงานผู้เล่น Everfrost ปี 2026 ระบุว่าโล่เมืองเริ่มแรกตกหลัง 3–4 วัน ขณะที่กระทู้ S2 เก่าปี 2025 ระบุราว 2 สัปดาห์แล้วปลดล็อกระดับสูงขึ้นรายสัปดาห์ ให้กดเช็กเวลานับถอยหลังบนเมืองจริงในวันแรก", "src": ["r_quick26", "r_start", "r_shield"]}, "resetAlert": {"label": "ประกาศสำคัญ: รีเซ็ตแผนที่ S2 ทั้งหมด — R4 ต้องดำเนินการด่วน", "text": "เมื่อ Season 2 เริ่มขึ้น เมืองทั้งหมดของทุกกิลด์จะรีเซ็ตกลับเป็นกลาง และฐาน HQ ของผู้เล่นทุกคนจะถูกวาร์ปอัตโนมัติออกไปที่ขอบแผนที่ เนื่องจากไม่มีใครเก็บอาณาเขตเดิมไว้ได้ R4 ต้องจัดการก่อนเปิดซีซัน: (1) ตกลงกันภายในว่าเราจะยึดเมืองไหนบ้าง — รวมถึงว่าจะพยายามยึดคืนเมืองเดิมที่ถืออยู่ตอนนี้ หรือเลือกเส้นทางใหม่ตั้งแต่ Lv. 1 และ (2) เจรจาตกลงสิทธิ์เมืองและเขตแดนกับกิลด์อื่นใน #792 ล่วงหน้า", "src": ["r_map", "r_quick26", "r_city", "lzg_w"]}}, "sec3": {"heading": "2. กฎการวางและย้าย Alliance Center (AC1–AC3)", "items": [{"title": "ห้ามวางชิดขอบหรือมุมแผนที่แล้ว", "text": "ผู้พัฒนาเปลี่ยนขอบแผนที่เป็นเขตห้ามก่อสร้าง (non-placement zone) ต้องวาง AC ห่างจากขอบแผนที่อย่างน้อย 9–10 ช่อง หากป้องกันกิลด์เดียว ภูเขาหรือสิ่งกีดขวางธรรมชาติคือที่กำบังที่ดีที่สุด", "src": ["r_ac26", "r_s3"]}, {"title": "ลำดับการสร้าง การปลดล็อกวันแรก และต้องเตรียมช่างก่อสร้างให้ว่าง", "text": "สร้าง AC1 ในวันแรกเพื่อปลดล็อก Smart Greenhouse คนละ 2 หลัง (ตามด้วย Bio Lab) เนื่องจากสิ่งก่อสร้าง S2 ช่วงต้นใช้คิวช่างก่อสร้างปกติ (builders) สมาชิกทุกคนจึงควรหลีกเลี่ยงการอัปเกรดฐานที่ใช้เวลาหลายวันก่อนเปิดซีซัน และเคลียร์ช่างก่อสร้างให้ว่างทันทีที่ตัวนับถอยหลัง 96 ชม. หมดลง ทั้งนี้จะวาง AC2 ได้เมื่อ AC1 เสร็จ 100% และวาง AC3 ได้เมื่อ AC2 เสร็จ 100% โดย AC3 ใช้ปลดล็อกสิ่งก่อสร้างสายรบ Icy Arsenal ภายหลัง", "src": ["hg26", "r_ac26", "lzg_w", "lzg_cb"]}, {"title": "ย้ายได้โดยไม่เสียเลเวล (100k Alliance Stones)", "text": "R4/R5 รื้อและสร้าง AC ใหม่ที่อื่นได้ทุกเมื่อด้วยงบ 100,000 alliance stones สมาชิกไม่เสียเลเวลสิ่งก่อสร้างเลย (ที่กำลังอัปเกรดจะนับเวลาต่อเบื้องหลัง) แค่สิ่งก่อสร้างส่วนตัวจะกลับเข้ากระเป๋าจนกว่า AC จะสร้างเสร็จ", "src": ["r_ac26", "r_tips25"]}, {"title": "ลำดับการรื้อถอน (AC3 → AC2 → AC1)", "text": "การรื้อ AC1 อย่างเดียวไม่ทำให้ AC2/AC3 หาย แต่หากจะย้ายทั้ง 3 หลัง ให้รื้อย้อนกลับ AC3 → AC2 → AC1 เพื่อไม่ให้ AC3 ติดล็อกรอ AC2 สร้างถึง 100% ใหม่", "src": ["r_ac25"]}, {"title": "อย่าใช้ไกด์ช่องทรัพยากร (Tiles) ของแผนที่ทะเลทรายเก่า", "text": "ไกด์ที่แนะนำให้หา 'สามเหลี่ยมช่อง Lv.1 / Lv.7 / Lv.10' รอบเมือง Lv.4–6 ใช้ได้เฉพาะ S2 ทะเลทรายเดิม (#1–320) เท่านั้น Everfrost (#792) ไม่มีระบบช่องทรัพยากร", "src": ["tlg26", "r_map"]}], "conflicts": [{"label": "ความต่างของแหล่งข้อมูล — เงื่อนไขเขตแดนของ AC1", "text": "Last Z Guides ระบุว่า AC1 ต้องวางในเขตแดนกิลด์ ส่วน AC2/AC3 วางที่ไหนก็ได้ แต่ผู้เล่น Everfrost ปี 2026 วาง AC1 ตั้งแต่วันแรก (ตอนเมืองยังติดโล่) และย้ายได้อิสระทั่วแผนที่ (แม้กระทั่งรอบเมืองหลวงช่วง SvS) ให้เช็กจริงในเกมวันแรก", "src": ["lzg_gw", "hg26", "r_ac26"]}, {"label": "ความต่างของแหล่งข้อมูล — คูลดาวน์วางสิ่งก่อสร้างใหม่", "text": "รายงาน Everfrost ปี 2026 ระบุคูลดาวน์วางสิ่งก่อสร้างซีซันใหม่ที่ 2 ชั่วโมง ส่วนไกด์ S2 เก่าระบุ 4 ชั่วโมง", "src": ["r_quick26", "lzg_gw"]}]}, "sec4": {"heading": "3. เมต้า Glory War และการรับมือมิสไซล์", "items": [{"title": "ตารางเวลา เดิมพัน และเพดานแต้มส่วนตัว", "text": "รบทุกวันอังคารรอบละ 1 ชั่วโมง (09:00, 18:00 หรือ 22:30/23:00 Apocalypse Time) ประกาศรบวันจันทร์ใช้ 5,000 เพชร ผู้ชนะขโมยแต้มซีซัน 20% จากผู้แพ้ ทำลาย AC1 ศัตรูชนะทันที เพดานแต้มรางวัลส่วนตัวคือ 2.4M แต้ม — ครบแล้วให้สลับมาป้องกัน", "src": ["lzg_gw", "hg26"]}, {"title": "เกราะป้องกันฐาน HQ และกลไกมิสไซล์", "text": "ระหว่าง Glory War โจมตี HQ ผู้เล่นไม่ได้ (สู้ได้แค่ Tank vs. Tank และสิ่งก่อสร้างซีซัน) ยกเว้นโดนมิสไซล์ศัตรู เมื่อศัตรูยิงมิสไซล์ พิกัดจะเด้งใน World Chat — ถ้ารวมพล (rally) ตีฐานนั้นแตก 2 ครั้งจะยกเลิกมิสไซล์ได้ หากมิสไซล์ลงจะกวาดสิ่งก่อสร้างเล็กรอบ AC1 เปิดช่องให้วาร์ป และปลดล็อกการตี HQ", "src": ["r_tips26", "r_miss", "lzg_gw"]}, {"title": "แผนป้องกันที่ดีที่สุดตอนนี้: Minimal Defense", "text": "ก่อนเริ่ม Glory War ไม่กี่ชั่วโมง R4/R5 รื้อ AC2, AC3 และสิ่งก่อสร้างเล็ก S2 รอบ AC1 ออกให้หมดเพื่อไม่ให้ศัตรูฟาร์มแต้มง่ายหรือเปิดช่องวาร์ป เหลือแค่ AC1 ที่อัปเต็มแล้วล้อมแน่นด้วย HQ สมาชิกและไอดีฟาร์ม บางกิลด์ถึงขั้นย้าย AC1 ไปไว้กลางเมืองตัวเองช่วงรบ 1 ชม. แล้วค่อยสร้างกลับ", "src": ["r_acloc", "r_s3", "r_ac13", "lzg_gw"]}, {"title": "ความร่วมมือป้องกันข้ามกิลด์ในเซิร์ฟเวอร์", "text": "กิลด์พันธมิตรใน #792 ที่รอบเวลา Glory War ไม่ตรงกับเราสามารถมาช่วยกัน AC1 (TvT) และช่วยรวมพลตีฐานมิสไซล์ศัตรูได้", "src": ["r_acloc", "lzg_gw"]}], "conflict": {"label": "ความต่างของแหล่งข้อมูล — สัปดาห์แรกของ Glory War", "text": "TheLastGuide ระบุว่า Glory War เริ่มสัปดาห์ที่ 3 ขณะที่ผู้เล่น Everfrost มี.ค. 2026 รายงานว่าเริ่มสัปดาห์ที่ 4 ยังไง R4 ก็มีเวลาอย่างน้อย 2–3 สัปดาห์ก่อนจะต้องย้าย AC1 เข้าจุดรบจริง", "src": ["tlg26", "r_5d"]}}, "sec5": {"heading": "5. แผนปฏิบัติการ R4 สัปดาห์ที่ 1–4 & เช็กลิสต์", "planHeaders": ["ระยะเวลา", "คำสั่ง R4", "เหตุผลและตัวเลขสำคัญ"], "planRows": [{"c0": "ก่อนเปิดซีซัน (ตอนนี้)", "c1": "วางแผนเมืองและการทูต: เนื่องจากเมืองทั้งหมดจะรีเซ็ตและทุกคนถูกวาร์ปไปขอบแผนที่ ต้องตกลงกันภายในว่าจะเอาเมืองไหน (จะพยายามยึดคืนเมืองเดิมที่ถืออยู่ตอนนี้ หรือเลือกเส้นทางใหม่ตั้งแต่ Lv. 1) และรีบเจรจาแบ่งเมืองกับกิลด์อื่นใน #792 แจ้งสมาชิกตุนน้ำมัน (Fuel) (งดตี Boomer เกินจำเป็น ซื้อจาก Black Market ตี Fury Lord) และเคลียร์ช่างก่อสร้าง (builders) ให้ว่างก่อนเปิด S2 ทันที (ห้ามกดอัปเกรดที่ใช้เวลาหลายวันก่อนวันพุธ)", "c2": "Badges (พุธ VS) และ Power Cores (พฤหัส VS) ใช้ตามรอบ VS ปกติได้เลย เพราะไม่เกี่ยวกับสิ่งก่อสร้าง S2 วันแรก สิ่งก่อสร้างต้นซีซัน (Smart Greenhouse & Bio Lab) ต้องใช้ช่างก่อสร้างที่ว่างทันทีในวันแรก การเจรจาล่วงหน้าช่วยเลี่ยงการชนกันแย่งเมือง Lv. 1 และเส้นทางช่วงต้นซีซัน", "src": ["lzg_w", "hg26", "r_5d", "r_city"]}, {"c0": "วันแรกที่เปิด", "c1": "R4/R5 ที่กำหนดเข้าเกมคนแรก → วาง Rally Point ใกล้ Lv. 1 (ห่างขอบ≥10 ช่อง) → เรียกสมาชิกเข้าเกม → สร้าง AC1 ทันทีเพื่อให้ทุกคนใช้ช่างที่ว่างเริ่มสร้าง Smart Greenhouse และ Bio Lab ได้เลย", "c2": "ไม่เสียใบวาร์ป ทุกคนปลดล็อก Smart Greenhouse 2 หลังตั้งแต่วันแรก สิ่งก่อสร้าง S2 ช่วงต้นติดคอขวดที่ Frost Cores/Ice Bloom และคิวช่างที่ว่าง — ต้องเคลียร์คิวก่อสร้างให้ว่างก่อนวันพุธ และเก็บตัวเร่งเอนกประสงค์ไว้ช่วย Bio Lab", "src": ["r_quick26", "hg26", "r_ac26", "lzg_w"]}, {"c0": "สัปดาห์ที่ 1–2 (ปั้นเศรษฐกิจ)", "c1": "บังคับลำดับรายวัน: ตี Frostbanes ให้ครบก่อน (30/วัน สัปดาห์ 1 จากนั้น 15/วัน ดรอป x2) ค่อยตี Snow Leopards เอา First Clear; Frozen Rescue (10/วัน): กวาง Deer (300 badges + 30 fuel) หรือ Mammoth (2 ชิ้นส่วนอาวุธ); Yeti 2/วัน (วันจันทร์ 5/วัน) ข้ามสิ่งก่อสร้างสายรบไปก่อน", "c2": "Frostbanes ดรอป Frost Cores มากกว่าเสือดาว 2 เท่า เป้าหมายคือดัน Bio Lab 26 (สาย Support Mastery +5 VR) หรือ 28–29 (สาย Combat Mastery) เพื่อตี Frostbanes Lv.60 หมายเหตุ: มี 1 แหล่งระบุ 30/วัน นาน 2 สัปดาห์ และ 1 ไกด์ระบุโบนัส Yeti วันอาทิตย์", "src": ["hg26", "lzg_w", "r_5d", "tlg26"]}, {"c0": "สัปดาห์ที่ 3–4 (Lv. 4 & สงคราม)", "c1": "ไต่ระดับ Lv. 1 → Lv. 2 → Lv. 3 → Lv. 4 ช่วง Arctic Ice Pits ให้วาง HQ บนพื้นน้ำแข็ง (แต้ม x3) และต้องฆ่าบอสให้ตาย (ทำดาเมจสูงสุดอย่างเดียวไม่ชนะ) ก่อน Glory War รอบแรก ตรวจจุดภูเขาใกล้ Lv. 4 แล้วย้าย AC1 ด้วยงบ 100k stones", "c2": "ไม่เสียเวลาหลายสัปดาห์ไปเฝ้าเมือง Lv. 4 ที่ยังไม่เปิด และได้ย้าย AC1 เข้าจุดป้องกันที่ตรวจสอบแล้วก่อนสงครามเริ่ม", "src": ["r_city", "r_5d", "r_ac26", "lzg_gw"]}], "checklistTitle": "เช็กลิสต์ความพร้อม R4 (บันทึกอัตโนมัติในเครื่อง)", "resetBtn": "รีเซ็ตเช็กลิสต์", "checks": [{"id": "c1", "text": "ตกลงภายในและการทูต: ตัดสินใจว่าจะยึดคืนเมืองเดิมที่ถืออยู่ตอนนี้หรือเลือกเส้นทางใหม่จาก Lv. 1 และเจรจาแบ่งเมืองกับกิลด์อื่นใน #792 ก่อนเปิดซีซัน", "src": ["r_map", "r_quick26", "r_city"]}, {"id": "c2", "text": "กำหนด R4/R5 คนแรกที่จะเข้าเกมวันพุธเพื่อวาง Alliance Rally Point (ห่างขอบแผนที่ ≥10 ช่อง)", "src": ["r_quick26", "r_ac26"]}, {"id": "c3", "text": "ประกาศสมาชิก: เริ่มตุน Fuel ทันที ใช้ Badges (พุธ) / Power Cores (พฤหัส) ตามวัน VS ปกติ และเคลียร์ช่างก่อสร้างให้ว่างก่อนเปิด S2 (ห้ามกดอัปเกรดยาวข้ามวันเปิด)", "src": ["lzg_w", "hg26", "r_5d"]}, {"id": "c4", "text": "วันแรก: สร้าง AC1 ทันทีให้ทุกคนวาง Smart Greenhouse 2 หลัง และตรวจเวลาปลดโล่เมืองจริงในเกม", "src": ["hg26", "r_shield"]}, {"id": "c5", "text": "สัปดาห์ 1–2: เน้นตี Frostbanes ก่อน Snow Leopards, เร่ง Bio Lab 26–29, ชะลอ Command Post / Icy Arsenal / Icy Fort", "src": ["hg26", "lzg_w"]}, {"id": "c6", "text": "ก่อน Glory War (W3–W4): สำรวจภูเขาใกล้ Lv. 4, ย้าย AC1 (100k stones), รื้อ AC2/AC3/สิ่งก่อสร้างเล็กก่อนรบ, ตั้งคนนำ rally ตัดมิสไซล์", "src": ["r_ac26", "lzg_gw", "r_miss"]}]}, "footer": "เอกสารอ้างอิงภายใน R4 • เซิร์ฟเวอร์ #792 Everfrost Era • ทุกข้อเท็จจริงมีลิงก์อ้างอิงจากไกด์และรายงานผู้เล่นแนบไว้โดยตรง", "speculation": {"badge": "การคาดการณ์ • ช่วงเวลาเปิดซีซัน #792", "title": "คาดการณ์วันเปิด Season 2 (อ้างอิงจากข้อมูลเซิร์ฟเวอร์ #792)", "disclaimer": "ไม่มีปฏิทินวันเปิดอย่างเป็นทางการสำหรับ #792 วันที่ด้านล่างเป็นการคาดการณ์ของ R4 จากสถานะปัจจุบันของเซิร์ฟเวอร์ (ตัวนับ S1 หมดแล้ว และแจกรางวัลเมือง S1 แล้ว) ร่วมกับรอบ State Ruler (SvS) 2 สัปดาห์ (Capital Clash วันเสาร์ 12:00 AT / 14:00 UTC)", "disclaimerSrc": ["hexhq", "r_s1end", "r_clock", "r_cool"], "pickerLabel": "วันอ้างอิง — Capital Clash รอบที่ 1 ถัดไป (วันเสาร์):", "pickerHint": "ปรับวันเสาร์นี้ได้ตามจริง — วันที่ของทั้ง 2 กรณีจะคำนวณใหม่อัตโนมัติ (บันทึกในเครื่อง)", "scenarios": {"aTitle": "กรณี A — เปิดเร็ว (หลัง SvS รอบที่ 1)", "aTrigger": "ไอคอนนับถอยหลัง Everfrost 96 ชม. ขึ้นก่อนหรือหลังจบ Capital Clash รอบที่ 1 ทันที", "aSrc": ["r_s1end"], "bTitle": "กรณี B — ครบวงจร SvS 2 รอบ (พบบ่อยที่สุด)", "bTrigger": "เซิร์ฟเวอร์แข่งครบทั้งรอบที่ 1 และรอบที่ 2 จากนั้นไอคอน 96 ชม. ขึ้นทันทีหลังจบรอบที่ 2", "bSrc": ["r_clock", "r_cool", "r_timing"]}, "labels": {"clash1": "Capital Clash รอบที่ 1", "clash2": "Capital Clash รอบที่ 2", "icon": "คาดว่าไอคอน 96 ชม. จะขึ้น", "launch": "คาดการณ์วันเปิด S2", "launchTime": "พุธ ~06:00 AT (08:00 UTC)", "launchNoteB": "พุธ ~06:00 AT (บางเซิร์ฟเวอร์พบอังคาร ~08:00 AT)", "confirmTitle": "วิธีเช็กจริงว่า #792 จะออกกรณีไหน:", "confirmText": "ดูหน้าจอหลักในช่วงเย็นหลังจบ Capital Clash รอบที่ 1 (วันเสาร์) หากไอคอนนับถอยหลัง Everfrost 96 ชม. ปรากฏขึ้น แสดงว่าเป็นกรณี A (เปิดใน ~4 วัน) หากยังไม่ขึ้น ให้เตรียมรับกรณี B (รออีกรอบในสัปดาห์ถัดไป)"}}}, "fil": {"langName": "Filipino", "badge": "SERVER #792 • R4 STRATEGY BRIEF", "title": "Season 2: Everfrost Era — Gabay sa Operasyon ng R4", "subtitle": "Planong nakabase sa ebidensya para sa pwesto, pagkuha ng lungsod, patakaran ng Alliance Center, at depensa sa Glory War. May direktang source link sa tabi ng bawat detalye.", "nav": [{"id": "launch", "label": "1. Reset at mga Lungsod"}, {"id": "ac", "label": "2. Alliance Center"}, {"id": "glory", "label": "3. Glory War Meta"}, {"id": "verdict", "label": "4. Hatol: Lv.1 vs Lv.4"}, {"id": "plan", "label": "5. Plano W1–W4 & Checklist"}], "sourceNote": "Ang magkakaibang ulat sa mga source ay minarkahan nang malinaw sa dilaw na kahon — i-verify ang live timers sa laro sa Day 1.", "sec1": {"heading": "4. Pangunahing Hatol para sa R4: Huwag Magsimula sa Lv. 4", "verdictTitle": "DESISYONG ESTRATEHIKO", "verdictText": "Ilagay ang Day 1 Rally Point at AC1 malapit sa napagkasunduang Lv. 1 city — HINDI sa dati nating Lv. 4 spot. Itabi ang Lv. 4 spot para sa Phase 2 move (Week 3–4) kung may natural na takip ng bundok para sa Glory War at hawak natin ang daan papunta roon.", "verdictSrc": ["r_start", "r_quick26", "r_ac26"], "tableHeaders": ["Pamantayan", "Simula malapit sa Lv. 1 City (Rekomendado)", "Diretso agad sa Lv. 4 City"], "rows": [{"c0": "Day 1 Map Reset", "c1": "Lahat ng player ay awtomatikong inililipat sa gilid (outskirts). Kapag nilagay ang Alliance Rally Point malapit sa Lv. 1, mabubuo ang hive nang walang gastos sa teleport.", "c2": "Mapipilitang gumamit ng teleport ang mga miyembro papasok sa gitna habang malayo sa mga unang mabubuksang Lv. 1 city.", "src": ["r_quick26", "r_start"]}, {"c0": "Maagang Pagkuha ng Lungsod", "c1": "Maikling martsa papuntang Lv. 1 at Lv. 2 pagkababa ng shield; mabilis makuha at madepensahan laban sa ibang alliance.", "c2": "Malayong martsa pabalik sa gilid para kumuha ng Lv. 1; kakailanganin pa ring mag-teleport palabas ng mga fighter.", "src": ["r_start", "r_city"]}, {"c0": "Pag-farm ng Monster", "c1": "Walang lugi. Nakabase ang level ng Frostbane at Snow Leopard sa Virus Resistance (Bio Lab + Support Mastery), hindi sa lapit sa Lv. 4.", "c2": "Walang kalamangan sa farming. Ang pagtambay sa naka-lock na Lv. 4 city ay hindi nagbubukas ng mas mataas na seasonal monsters.", "src": ["hg26", "lzg_w", "r_vr"]}, {"c0": "Gastos sa Paglipat Kinalaunan", "c1": "100,000 alliance stones lang ang paglipat ng AC1 mamaya. Walang nawawalang building level; babalik lang sa inventory ang personal S2 buildings.", "c2": "Makatitipid lang ng 100k stones kung walang ibang alliance na haharang sa ruta natin o mauuna sa Lv. 4 city.", "src": ["r_ac26", "r_tips25"]}]}, "sec2": {"heading": "1. Petsa ng S2, Map Reset at Patakaran sa Lungsod", "items": [{"title": "Everfrost Theme at Walang Migration Bago ang S2", "text": "Ang mga server #321 pataas (kasama ang #792) ay laktaw sa lumang Desert map at papasok sa Season 2: Everfrost Era (snow/ice mechanics, walang tile-capture system). Magbubukas lang ang State Migration PAGKATAPOS ng Season 2, hindi sa pagitan ng S1 at S2.", "src": ["tlg26", "lzg_w", "lzg_mig"]}, {"title": "Senyales ng Simula at Off-Season Gap", "text": "Magsisimula ang S2 pagkaubos ng 96-hour (4-day) Everfrost countdown — karaniwang Miyerkules ~06:00 Apocalypse Time, pagkatapos ng ika-1 o ika-2 State Ruler (SvS) round. Hangga't wala pang countdown icon, walang lalabas na S2 tab.", "src": ["r_s1end", "r_clock", "r_cool", "r_timing"]}, {"title": "Buong Reset ng mga Lungsod at Teleport sa Gilid (Mananatili ang Personal Progress)", "text": "Lahat ng nasakop na lungsod ay babalik sa neutral (parehong coordinates; ang bundok ay nagiging frozen lakes/snow), at LAHAT ng HQ ng player ay awtomatikong iteteleport palabas sa gilid ng mapa. Hindi natin mapapanatili ang kasalukuyang mga lungsod paglipat ng season — kailangan nating magkasundo kung babawiin ang parehong mga lungsod o pipili ng bagong ruta, at makipag-ugnayan nang maaga sa ibang alliances sa #792. Hindi mawawala ang personal HQ buildings, heroes, tech, troops, gear, at regular resources.", "src": ["r_map", "r_left", "lzg_w", "r_quick26"]}, {"title": "Day 1 Rally Point Protocol", "text": "Magtalaga ng ISANG R4/R5 na unang maglo-log in pagka-reset upang ilagay ang Alliance Rally Point malapit sa target na Lv. 1 city. Saka lang maglo-log in ang iba kapag may hudyat — awtomatiko silang lalabas sa paligid ng Rally Point nang walang gastos sa teleport.", "src": ["r_quick26"]}, {"title": "Mahigpit na Adjacency Chain at Limitasyon Bawat Araw", "text": "Kailangang kumuha muna ng Lv. 1 city. Bawat kasunod na lungsod ay dapat kadikit ng hawak na teritoryo at kailangang hawak ang nakaraang tier (kailangan ng Lv. 2 bago Lv. 3; pag nakuha ang Lv. 2, pwedeng bitawan ang Lv. 1 sa loob ng 10 minuto sa Alliance → Buildings → Cities). Max 1 city capture bawat araw.", "src": ["r_city", "r_creq", "hg26"]}, {"title": "Season Rewards at Mastery Reset Trick", "text": "Ang end-of-season rewards ay nakabase LAMANG sa nag-iisang pinakamataas na lungsod na hawak (walang dagdag na reward tier ang sobrang mababang lungsod). Sa huling bahagi ng season, binibitawan at binabawi ng ilang alliance ang mataas na lungsod sa reset para sa dagdag na Mastery points.", "src": ["r_q25", "r_5d"]}], "conflict": {"label": "PAGKAKAIBA NG SOURCE — TAGAL NG INITIAL CITY SHIELD", "text": "Ayon sa bagong 2026 Everfrost reports, bumababa ang unang city shield makalipas ang 3–4 na araw, samantalang sa lumang 2025 S2 posts ay ~2 linggo kasunod ng lingguhang tier unlock. Suriin ang eksaktong timer sa mga lungsod sa Day 1.", "src": ["r_quick26", "r_start", "r_shield"]}, "resetAlert": {"label": "MAHALAGANG RESET SA S2 — KAILANGAN NG AGARANG AKSYON NG R4", "text": "Pagbukas ng Season 2, LAHAT ng lungsod ay mare-reset sa neutral at LAHAT ng HQ ng player ay awtomatikong iteteleport sa mga gilid ng mapa (outskirts). Dahil walang maiiwan sa kasalukuyang teritoryo, kailangang gawin ng R4 bago ang launch: (1) magkasundo nang panloob kung aling mga lungsod ang kukunin natin — kung babawiin ba natin ang parehong mga lungsod na hawak natin ngayon o pipili ng bagong ruta mula Lv. 1; at (2) makipag-usap at makipagkasundo agad sa ibang alliances sa #792 tungkol sa mga lungsod.", "src": ["r_map", "r_quick26", "r_city", "lzg_w"]}}, "sec3": {"heading": "2. Patakaran sa Paglagay at Paglipat ng Alliance Center (AC1–AC3)", "items": [{"title": "Bawal Na ang Map-Edge / Corner Exploit", "text": "Ginawang non-placement zone ng mga developer ang gilid ng mapa. Kailangang ilagay ang AC nang hindi bababa sa 9–10 tiles mula sa border. Kung mag-isang magdedepensa ang alliance, natural na harang tulad ng bundok ang pinakamainam na sandalan.", "src": ["r_ac26", "r_s3"]}, {"title": "Pagkakasunod-sunod, Day 1 Unlocks at Libreng Builder Queues", "text": "Ang AC1 sa Day 1 ay nagbubukas ng 2 Smart Greenhouses kada miyembro (kasunod ang Bio Lab). Dahil gumagamit ng regular na builder queues ang mga unang S2 building, dapat iwasan ng mga miyembro ang pagsisimula ng mahahabang upgrade bago ang launch at siguraduhing libre ang kanilang mga builder pag-zero ng 96h countdown. Hindi mailalagay ang AC2 hangga't hindi 100% ang AC1; hindi mailalagay ang AC3 hangga't hindi 100% ang AC2. Ang AC3 ang magbubukas ng Icy Arsenal combat buildings kalaunan.", "src": ["hg26", "r_ac26", "lzg_w", "lzg_cb"]}, {"title": "Walang Talong Paglipat (100k Alliance Stones)", "text": "Pwedeng gibain at itayo muli ng R4/R5 ang AC sa ibang lugar sa halagang 100,000 alliance stones. Walang mawawalang building level (tuloy ang countdown ng nag-a-upgrade); babalik lang sa inventory ang personal S2 buildings hanggang maitayo muli ang AC.", "src": ["r_ac26", "r_tips25"]}, {"title": "Tamang Pagkasunod sa Paggiba (AC3 → AC2 → AC1)", "text": "Hindi mabubura ang AC2/AC3 kung AC1 lang ang gigibain. Pero kung ililipat lahat ng tatlo, gibain nang pabaliktad (AC3 → AC2 → AC1) para hindi maipit ang AC3 sa paghihintay na umabot sa 100% ang AC2.", "src": ["r_ac25"]}, {"title": "Huwag Sundin ang Lumang Desert Tile Guides", "text": "Ang mga gabay tungkol sa 'Lv. 1 / Lv. 7 / Lv. 10 tile triangle' sa paligid ng Lv. 4–6 city ay para LANG sa lumang Desert S2 (#1–320). Walang resource tiles sa Everfrost (#792).", "src": ["tlg26", "r_map"]}], "conflicts": [{"label": "PAGKAKAIBA NG SOURCE — AC1 TERRITORY REQUIREMENT", "text": "Nakasaad sa Last Z Guides na kailangan ng alliance territory para sa AC1 habang kahit saan ang AC2/AC3. Ngunit sa aktwal na 2026 Everfrost gameplay, nakakapagtayo ng AC1 sa Day 1 (kahit naka-shield lahat ng lungsod) at malayang naililipat sa mapa (kahit sa paligid ng Capital sa SvS). I-test nang live sa Day 1.", "src": ["lzg_gw", "hg26", "r_ac26"]}, {"label": "PAGKAKAIBA NG SOURCE — REBUILD COOLDOWN", "text": "2 oras ang cooldown sa muling paglagay ng inalis/nasirang seasonal building ayon sa 2026 Everfrost reports, kumpara sa 4 na oras sa mas lumang S2 guides.", "src": ["r_quick26", "lzg_gw"]}]}, "sec4": {"heading": "3. Glory War Meta at Pagpigil sa Missile", "items": [{"title": "Iskedyul, Pusta at Personal Point Cap", "text": "1-oras na laban tuwing Martes (09:00, 18:00, o 22:30/23:00 Apocalypse Time). Ang hamon sa Lunes ay 5,000 diamonds. Nakukuha ng panalo ang 20% ng seasonal points ng talo; instant win kapag nawasak ang AC1 ng kalaban. Max personal reward cap ay 2.4M points — kapag naabot na, lumipat sa depensa.", "src": ["lzg_gw", "hg26"]}, {"title": "Proteksyon ng HQ at Mekaniks ng Missile", "text": "BAWAL atakihin ang HQ ng player sa Glory War (Tank vs. Tank at seasonal buildings lang) MALIBAN kung tumama ang missile ng kalaban. Kapag nagkarga ng missile ang kalaban, lalabas ang coordinates nito sa World Chat — kapag na-rally at nawasak nang dalawang beses ang HQ na iyon, kanselado ang missile. Ang tumamang missile ay sumisira sa maliliit na building sa paligid ng AC1, nagbubukas ng teleport space, at nag-a-unlock ng HQ attacks.", "src": ["r_tips26", "r_miss", "lzg_gw"]}, {"title": "Pinakamabisang Depensa Ngayon: Minimal Defense Meta", "text": "Ilang oras bago ang Glory War, ginigiba ng R4/R5 ang AC2, AC3, at lahat ng maliliit na S2 building sa paligid ng AC1 para hindi makapag-farm ng madaling puntos o makagawa ng teleport spot ang kalaban. Palibutan nang dikit-dikit ang full-level AC1 ng mga HQ at farm accounts. Minsan inililipat pa ng ibang alliance ang AC1 sa gitna ng sariling lungsod para sa 1-oras na laban, saka ibabalik pagkatapos.", "src": ["r_acloc", "r_s3", "r_ac13", "lzg_gw"]}, {"title": "Tulungang Depensa ng Buong Server", "text": "Ang mga kaalyadong alliance sa #792 na iba ang Glory War timeslot ay pwedeng tumulong sa pagdepensa ng AC1 (TvT) at mag-rally sa missile HQ ng kalaban.", "src": ["r_acloc", "lzg_gw"]}], "conflict": {"label": "PAGKAKAIBA NG SOURCE — UNANG LINGGO NG GLORY WAR", "text": "Week 3 ang nakasaad sa TheLastGuide, habang Week 4 ang ulat ng mga Everfrost player noong Marso 2026. Alinman dito, may 2–3 linggo pa ang R4 bago kailanganin ang pinal na war position ng AC1.", "src": ["tlg26", "r_5d"]}}, "sec5": {"heading": "5. Planong Pang-R4 (Week 1–4) at Checklist", "planHeaders": ["Yugto", "Direktiba ng R4", "Dahilan at Mahahalagang Numero"], "planRows": [{"c0": "Bago ang Simula (Ngayon)", "c1": "Pagpaplano ng Lungsod at Diplomasya: Dahil mare-reset lahat ng lungsod at iteteleport lahat sa gilid ng mapa, magpasya nang panloob kung aling mga lungsod ang kukunin (kung babawiin ba ang parehong mga lungsod na hawak natin ngayon o bagong ruta mula Lv. 1) at makipagkasundo agad sa ibang alliances sa #792. Sabihan ang mga miyembro na mag-ipon ng Fuel (ihinto ang sobrang boomers, bumili sa Black Market, tumira ng Fury Lord) at panatilihing LIBRE ang mga builder bago magsimula ang S2 (huwag magsimula ng mahahabang upgrade bago ang Miyerkules).", "c2": "Ituloy ang normal na paggastos ng Badges (Wed VS) at Power Cores (Thu VS) — hindi ito gamit sa Day 1 S2 buildings. Kailangan ng libreng builders agad sa Day 1 para sa Smart Greenhouses at Bio Lab. Maiiwasan ng maagang diplomasya ang banggaan sa mga Lv. 1 city at ruta.", "src": ["lzg_w", "hg26", "r_5d", "r_city"]}, {"c0": "Day 1 Launch", "c1": "Isang nakatalagang R4/R5 ang unang papasok → maglalagay ng Rally Point malapit sa Lv. 1 (≥10 tiles mula sa gilid) → magbibigay ng hudyat sa alliance → magtatayo agad ng AC1 para masimulan agad ng lahat ang Smart Greenhouses at Bio Lab gamit ang libreng builders.", "c2": "Walang sayang na teleport; mabubuksan agad ang 2 Smart Greenhouses kada miyembro sa Day 1. Nakadepende ang mga unang S2 building sa Frost Cores/Ice Bloom at libreng builder queues — bakantehin ang builders bago ang Miyerkules at magtabi ng flexible speed-ups para sa Bio Lab.", "src": ["r_quick26", "hg26", "r_ac26", "lzg_w"]}, {"c0": "Week 1–2 (Ekonomiya)", "c1": "Ipatupad ang arawang sunod-sunod: tapusin muna LAHAT ng Frostbanes (30/araw sa W1, tapos 15/araw na may 2x drops), saka Snow Leopards para sa First Clear. Frozen Rescue (10/araw): Deer (300 badges + 30 fuel) o Mammoth (2 weapon shards). Yeti: 2/araw (5 tuwing Lunes). Huwag muna mag-upgrade ng Combat Buildings.", "c2": "2x ang Frost Cores sa Frostbanes kumpara sa Leopards. Targetin ang Bio Lab 26 (may Support Mastery +5 VR) o Bio Lab 28–29 (kung Combat Mastery) para matalo ang Lv. 60 Frostbanes. Paalala: isang source ang nagsabing 30/araw sa loob ng 2 linggo; isang guide ang bumanggit ng bonus Yeti sa Linggo.", "src": ["hg26", "lzg_w", "r_5d", "tlg26"]}, {"c0": "Week 3–4 (Lv. 4 at Digmaan)", "c1": "Umakyat sa chain Lv. 1 → Lv. 2 → Lv. 3 → Lv. 4. Sa Arctic Ice Pits, ilagay ang HQ sa yelo (3x points) at PATAYIN ang boss (hindi sapat ang mataas na damage lang). Bago ang unang Glory War, suriin ang bundok malapit sa Lv. 4 at ilipat ang AC1 sa halagang 100k stones.", "c2": "Walang nasayang na linggo sa naka-lock na Lv. 4 city; malinis na maililipat ang AC1 sa beripikadong defensive spot bago magsimula ang Glory War.", "src": ["r_city", "r_5d", "r_ac26", "lzg_gw"]}], "checklistTitle": "Interactive R4 Readiness Checklist (Naka-save sa Device)", "resetBtn": "I-reset ang Checklist", "checks": [{"id": "c1", "text": "Desisyong Panloob at Diplomasya: Magpasya kung babawiin ang kasalukuyang S1 cities natin o bagong ruta mula Lv. 1, at makipagkasundo sa ibang alliances sa #792 bago ang launch", "src": ["r_map", "r_quick26", "r_city"]}, {"id": "c2", "text": "Italaga ang eksaktong R4/R5 na unang maglo-log in sa Miyerkules para maglagay ng Alliance Rally Point (≥10 tiles mula sa gilid)", "src": ["r_quick26", "r_ac26"]}, {"id": "c3", "text": "Paalala sa miyembro: Mag-ipon ng Fuel ngayon, normal na VS para sa Badges (Miy) / Power Cores (Huw), at bakantehin ang builders bago magsimula ang S2 (walang mahahabang upgrade papuntang launch day)", "src": ["lzg_w", "hg26", "r_5d"]}, {"id": "c4", "text": "Day 1: Itayo agad ang AC1 para makapaglagay ng 2 Smart Greenhouses ang lahat; i-check ang live city shield timers", "src": ["hg26", "r_shield"]}, {"id": "c5", "text": "Week 1–2: Unahin ang Frostbanes bago Snow Leopards, rush Bio Lab 26–29, ipagpaliban ang Command Post / Icy Arsenal / Icy Fort", "src": ["hg26", "lzg_w"]}, {"id": "c6", "text": "Bago ang Glory War (W3–W4): Suriin ang bundok malapit sa Lv. 4, ilipat ang AC1 (100k stones), gibain ang AC2/AC3/maliliit na building bago laban, magtalaga ng rally lead laban sa missile", "src": ["r_ac26", "lzg_gw", "r_miss"]}]}, "footer": "Panloob na Gabay ng R4 • Server #792 Everfrost Era • Bawat detalye ay may direktang link sa mga community guide at ulat ng manlalaro.", "speculation": {"badge": "ESPEKULASYON • TANTYANG LAUNCH NG SERVER #792", "title": "Tantyang Petsa ng Simula ng Season 2 (Base sa Datos ng #792)", "disclaimer": "Walang opisyal na pampublikong kalendaryo para sa Server #792. Ang mga petsa sa ibaba ay tantya ng R4 base sa kasalukuyang estado ng server (tapos na ang S1 timer at naipamahagi na ang S1 city rewards) at sa 2-linggong State Ruler (SvS) Capital Clash cycle (Sabado 12:00 AT / 14:00 UTC).", "disclaimerSrc": ["hexhq", "r_s1end", "r_clock", "r_cool"], "pickerLabel": "Basehang Petsa — Susunod na Round 1 Capital Clash (Sabado):", "pickerHint": "Pwedeng baguhin ang petsang ito ng Sabado — awtomatikong mare-recalculate ang parehong senaryo (naka-save sa device).", "scenarios": {"aTitle": "Senaryo A — Mas Mabilis na Launch (Pagkatapos ng Round 1 SvS)", "aTrigger": "Lalabas ang 96h Everfrost icon ~1 araw bago o pagkatapos mismo ng Round 1 Capital Clash.", "aSrc": ["r_s1end"], "bTitle": "Senaryo B — Buong 2-Round SvS Cycle (Pinakakaraniwan)", "bTrigger": "Tatapusin ng server ang Round 1 at Round 2 Capital Clash; lalabas ang 96h icon pagkatapos mismo ng Round 2.", "bSrc": ["r_clock", "r_cool", "r_timing"]}, "labels": {"clash1": "Round 1 Capital Clash", "clash2": "Round 2 Capital Clash", "icon": "Inaasahang 96h S2 Icon", "launch": "Tantyang S2 Launch", "launchTime": "Miy ~06:00 AT (08:00 UTC)", "launchNoteB": "Miy ~06:00 AT (may ilang server na Mar ~08:00 AT)", "confirmTitle": "PAANO KUMPIRMAHIN KUNG ALING SENARYO ANG #792:", "confirmText": "Tingnan ang home screen sa gabi ng Round 1 Capital Clash (Sabado). Kapag lumabas ang 96-hour Everfrost countdown icon, Senaryo A na (launch sa loob ng ~4 na araw). Kapag wala pa, Senaryo B (+1 linggo pa para sa Round 2)."}}}, "ja": {"langName": "日本語", "badge": "サーバー #792 • R4 戦略ブリーフ", "title": "シーズン2：Everfrost Era — R4 作戦マニュアル", "subtitle": "配置判断、都市攻略、アライアンスセンター (AC) 規定、Glory War 防衛の根拠付きまとめ。全項目の横にソースリンクを直接配置しています。", "nav": [{"id": "launch", "label": "1. 開幕リセットと都市"}, {"id": "ac", "label": "2. アライアンスセンター"}, {"id": "glory", "label": "3. Glory War 防衛メタ"}, {"id": "verdict", "label": "4. 結論：Lv.1 vs Lv.4"}, {"id": "plan", "label": "5. 1〜4週計画・チェック"}], "sourceNote": "ソース間で情報が異なる点は黄色の枠で明記しています。開幕初日にゲーム内の実際のタイマーを必ず確認してください。", "sec1": {"heading": "4. R4 結論：初日から Lv.4 都市付近に配置すべきではない", "verdictTitle": "戦略的決定", "verdictText": "初日の集結地点 (Rally Point) と AC1 は合意済みの Lv.1 都市付近に配置し、旧 Lv.4 付近は避けるべきです。Lv.4 候補地は第2段階（第3〜4週）の移転先として温存し、Glory War 用の山岳遮蔽と領土ルート確保が成立した場合のみ移動します。", "verdictSrc": ["r_start", "r_quick26", "r_ac26"], "tableHeaders": ["評価項目", "Lv.1 都市付近で開始（推奨）", "初日から Lv.4 都市付近に配置"], "rows": [{"c0": "初日のマップリセット", "c1": "全プレイヤーは外周へ自動移動されます。Lv.1 付近に Rally Point を置けば、移転アイテム消費ゼロでハイブを結集可能。", "c2": "メンバーが移転を消費して内周へ飛ぶ必要があり、最初に開放される外周の Lv.1 都市から孤立します。", "src": ["r_quick26", "r_start"]}, {"c0": "序盤の都市攻略", "c1": "初期シールド解除直後に短距離行軍で Lv.1・Lv.2 を確保でき、他同盟との競合にも強い。", "c2": "Lv.1 を取るために外周へ長距離行軍が必要になり、結局主力メンバーは外周へ移転する羽目になります。", "src": ["r_start", "r_city"]}, {"c0": "モンスター討伐効率", "c1": "不利は一切なし。Frostbane や Snow Leopard の討伐上限はウイルス耐性 (Bio Lab + Support Mastery) 依存であり、Lv.4 への近さは無関係。", "c2": "ファーミング上の利点はゼロ。ロック中の Lv.4 都市の隣にいても高レベル季節モンスターは解放されません。", "src": ["hg26", "lzg_w", "r_vr"]}, {"c0": "後日の移転コスト", "c1": "後から AC1 を移設する費用は 100,000 alliance stones のみ。建築レベルは一切失われず、個人の S2 建築はインベントリに戻るだけです。", "c2": "他同盟にルートを遮断されず、かつ Lv.4 を先に奪われない場合に限り 100k ストーンを節約できるのみ。", "src": ["r_ac26", "r_tips25"]}]}, "sec2": {"heading": "1. S2 開幕時期・マップリセット・都市攻略ルール", "items": [{"title": "Everfrost 仕様＆S2 前のサーバー移動なし", "text": "#321 以降のサーバー（#792 含む）は旧砂漠マップをスキップし、Season 2: Everfrost Era（氷雪仕様・タイル占領なし）に入ります。サーバー移動 (State Migration) は S2 終了後にのみ解放され、S1〜S2 間では行われません。", "src": ["tlg26", "lzg_w", "lzg_mig"]}, {"title": "開幕の合図とオフシーズン期間", "text": "96時間（4日間）の Everfrost カウントダウン終了と同時に開幕します（通常は水曜 ~06:00 Apocalypse Time、S1 終了後 1回目または2回目の State Ruler/SvS 後）。このアイコンが出るまで S2 タブは表示されません。", "src": ["r_s1end", "r_clock", "r_cool", "r_timing"]}, {"title": "全都市の完全リセット＆マップ端への強制移転（個人データは保持）", "text": "占領済みの全都市が中立に戻り（座標は同一、山岳は凍結湖・雪原地形へ変化）、全プレイヤーの HQ が自動的にマップ外周（端）へ飛ばされます。現在の都市を維持したまま S2 へ移行することはできないため、同じ都市を奪還するか新ルートを選ぶかを盟内で決め、事前に #792 の他同盟と都市割り当てを協議しておく必要があります。なお、個人施設・ヒーロー・研究・兵士・装備・通常資源はすべて維持されます。", "src": ["r_map", "r_left", "lzg_w", "r_quick26"]}, {"title": "初日 Rally Point 運用手順", "text": "リセット直後に担当の R4/R5 が1名だけ先にログインし、目標の Lv.1 都市付近に Alliance Rally Point を設置します。他メンバーは合図後にログインすれば、移転消費なしで自動的に周囲へ配置されます。", "src": ["r_quick26"]}, {"title": "隣接条件と1日の占領上限", "text": "最初に Lv.1 都市の占領が必須です。次の都市は必ず自同盟領土と隣接し、1つ下のティアを保持している必要があります（Lv.3 には Lv.2 が必須。Lv.2 獲得後、Alliance → Buildings → Cities から10分で Lv.1 を放棄可能）。占領上限は1日1都市。", "src": ["r_city", "r_creq", "hg26"]}, {"title": "シーズン報酬と Mastery ポイント稼ぎ", "text": "シーズン終了報酬は「保有する最高レベルの1都市のみ」で判定されます（下位都市を複数持っても報酬枠は増えません）。後半には日次リセットを跨いで高レベル都市を放棄→再占領し、Mastery ポイントを稼ぐ手法も使われます。", "src": ["r_q25", "r_5d"]}], "conflict": {"label": "ソース間の差異 — 初期都市シールド期間", "text": "2026年の最新 Everfrost 報告では初期シールドは 3〜4日で解除される一方、2025年の旧 S2 スレッドでは約2週間後に毎週段階開放とされています。初日にマップ上の都市タイマーを直接確認してください。", "src": ["r_quick26", "r_start", "r_shield"]}, "resetAlert": {"label": "重要：S2 全面リセット — R4 で事前協議が必須", "text": "シーズン2開幕と同時に、全同盟の都市所有権は完全に中立へリセットされ、全プレイヤーの HQ もマップ外周（端）へ自動移転されます。現在の領土は一切引き継がれないため、開幕前に R4 で以下2点の合意が必要です：(1) どの都市を狙うか（現在保有しているのと同じ都市を奪還するか、Lv.1 から別ルートを選ぶか）を同盟内で決定すること、(2) #792 の他同盟と事前に都市の割り当て・進軍ルートを交渉しておくこと。", "src": ["r_map", "r_quick26", "r_city", "lzg_w"]}}, "sec3": {"heading": "2. アライアンスセンター (AC1–AC3) 配置・移設ルール", "items": [{"title": "マップ端・角の配置は禁止済み", "text": "開発側の仕様変更によりマップ外周は建築禁止エリア (non-placement zone) となり、端から最低 9〜10 タイル離す必要があります。単独防衛の場合、山岳などの自然障害物を背にする配置が最善です。", "src": ["r_ac26", "r_s3"]}, {"title": "建設順序・初日解放と建築枠（ビルダー）の確保", "text": "初日に AC1 を建てると各メンバーの Smart Greenhouse が2基解放され、続けて Bio Lab の建設に入ります。序盤の S2 施設も通常の建築枠（ビルダー）を消費するため、開幕直前に長時間の施設アップグレードを入れず、96時間カウントダウン終了時にビルダーが空いている状態にしておく必要があります。AC1 が耐久 100% になるまで AC2 は設置不可、AC2 が 100% になるまで AC3 は設置不可。AC3 は後日 Icy Arsenal 等の戦闘施設を解放します。", "src": ["hg26", "r_ac26", "lzg_w", "lzg_cb"]}, {"title": "ノーリスク移設（100k Alliance Stones）", "text": "R4/R5 は 100,000 alliance stones でいつでも AC を解体・再建築できます。メンバーの建築レベルは一切下がらず（進行中のアップグレードも裏で継続）、個人施設は再建までインベントリに戻るだけです。", "src": ["r_ac26", "r_tips25"]}, {"title": "解体の順序ルール (AC3 → AC2 → AC1)", "text": "AC1 単体の解体で AC2/AC3 は消えません。ただし3基すべて移設する場合は、AC3 が AC2 の 100% 完成待ちで詰まらないよう必ず AC3 → AC2 → AC1 の逆順で解体してください。", "src": ["r_ac25"]}, {"title": "旧砂漠シーズンのタイル攻略は無視", "text": "Lv.4〜6 都市周辺で「Lv.1/7/10 資源タイルの三角形」を探すガイドは廃止された砂漠 S2（#1〜320）専用です。Everfrost（#792）に資源タイルはありません。", "src": ["tlg26", "r_map"]}], "conflicts": [{"label": "ソース間の差異 — AC1 の領土要件", "text": "Last Z Guides では AC1 に同盟領土が必要（AC2/AC3 は任意）と記載されていますが、2026年の Everfrost 実戦報告では全都市シールド中の初日から AC1 を建設でき、マップ全域へ自由に移動可能（SvS 時の首都周囲封鎖含む）とされています。初日にゲーム内で確認してください。", "src": ["lzg_gw", "hg26", "r_ac26"]}, {"label": "ソース間の差異 — 再配置クールダウン", "text": "撤去・破壊された季節建築の再配置クールダウンについて、2026年 Everfrost 報告では 2時間、旧 S2 ガイドでは 4時間と記載されています。", "src": ["r_quick26", "lzg_gw"]}]}, "sec4": {"heading": "3. Glory War メタとミサイル対策", "items": [{"title": "開催時間・賭けポイント・個人上限", "text": "毎週火曜の1時間戦（Apocalypse Time 09:00 / 18:00 / 22:30・23:00）。月曜の宣戦は 5,000 ダイヤ。勝者は敗者のシーズンポイント 20% を奪取し、敵 AC1 破壊で即勝利。個人報酬の上限は 240万ポイント — 達成後は防衛へ切り替えます。", "src": ["lzg_gw", "hg26"]}, {"title": "HQ 攻撃不可ルールとミサイル迎撃", "text": "Glory War 中はプレイヤー HQ への攻撃は不可（Tank vs. Tank と季節建築のみ）ですが、敵のミサイル (missile) が着弾すると解除されます。敵が発射準備を始めると World Chat に座標が通知されるため、その HQ を集結 (rally) で2回破壊すれば発射を阻止可能。着弾すると AC1 周囲の小建築が一掃され、移転スペース開放＋HQ 攻撃が可能になります。", "src": ["r_tips26", "r_miss", "lzg_gw"]}, {"title": "現在の主流防衛：ミニマル防衛 (Minimal Defense)", "text": "開戦数時間前に R4/R5 が AC2・AC3 および AC1 周囲の小型 S2 建築をすべて撤去し、敵に簡単なポイントや移転枠を与えません。最大強化した AC1 をメンバー HQ とサブ垢で隙間なく包囲します。戦闘の1時間だけ AC1 を自都市中央へ移し、終了後に戻す同盟もあります。", "src": ["r_acloc", "r_s3", "r_ac13", "lzg_gw"]}, {"title": "サーバー内友好同盟との協力防衛", "text": "#792 内で Glory War の時間帯が重ならない友好同盟は、AC1 防衛 (TvT) や敵ミサイル HQ への集結迎撃を支援できます。", "src": ["r_acloc", "lzg_gw"]}], "conflict": {"label": "ソース間の差異 — Glory War 開始週", "text": "TheLastGuide は第3週開始、2026年3月の Everfrost プレイヤー報告は第4週開始としています。いずれにせよ AC1 の最終防衛位置を決めるまで最低 2〜3週間の猶予があります。", "src": ["tlg26", "r_5d"]}}, "sec5": {"heading": "5. 第 1〜4 週 R4 実行計画＆チェックリスト", "planHeaders": ["フェーズ", "R4 指示事項", "根拠・重要数値"], "planRows": [{"c0": "開幕前（今すぐ）", "c1": "都市方針の決定＆外交：全都市リセット＆全員外周移転に備え、どの都市を狙うか（現在保有しているのと同じ都市を奪還するか、Lv.1 から別ルートを選ぶか）を同盟内で決定し、#792 の他同盟と都市割り当てを事前交渉する。メンバーへ燃料 (Fuel) の備蓄（余分な Boomer 停止、闇市購入、Fury Lord 討伐）と、S2 開幕直前に建築枠（ビルダー）を空けておくこと（水曜直前に数日かかる建築を入れない）を周知。", "c2": "バッジ（水曜 VS）とパワーコア（木曜 VS）は初日 S2 建築に無関係なため通常通り VS で消費して問題なし。初日の Smart Greenhouse と Bio Lab 建設には即座に使える空きビルダーが必要。事前の外交合意により、開幕直後の Lv.1 都市・進軍ルート競合を回避できる。", "src": ["lzg_w", "hg26", "r_5d", "r_city"]}, {"c0": "開幕1日目", "c1": "担当 R4/R5 1名が最初にログイン → 目標 Lv.1 付近（端から10タイル以上）に Rally Point 設置 → 全員にログイン合図 → 即座に AC1 を建設し、空きビルダーで全員が Smart Greenhouse・Bio Lab を着工する。", "c2": "移転消費ゼロ。全員が初日から Smart Greenhouse を2基解放可能。序盤の S2 施設は Frost Cores/Ice Bloom と空きビルダー数が鍵となるため、水曜開幕前に建築枠を必ず空け、Bio Lab の要所用に汎用加速を温存すること。", "src": ["r_quick26", "hg26", "r_ac26", "lzg_w"]}, {"c0": "第 1〜2 週（内政優先）", "c1": "日課順を徹底：まず Frostbanes を全消費（1週目 30回/日、以降 15回/日・報酬2倍）、その後に初回撃破用で Snow Leopards。Frozen Rescue（10回/日）は鹿 Deer（300バッジ+30燃料）か Mammoth（武器欠片2）。Yeti は 2回/日（月曜5回）。戦闘建築は後回し。", "c2": "Frostbanes は雪豹の2倍の Frost Cores をドロップ。Lv.60 Frostbanes 討伐に向け Bio Lab 26（Support Mastery +5 VR）または 28〜29（Combat Mastery）を目指す。注：30回/日が2週間続く報告や、日曜ボーナス Yeti の記載あり。", "src": ["hg26", "lzg_w", "r_5d", "tlg26"]}, {"c0": "第 3〜4 週（Lv.4・開戦）", "c1": "Lv.1 → Lv.2 → Lv.3 → Lv.4 の順で北上。Arctic Ice Pits は氷上に HQ を配置（3倍点）し、ボスを必ず撃破する（ダメージ量のみでは不可）。初 Glory War 前に Lv.4 付近の山岳地形を確認し 100k ストーンで AC1 を移設。", "c2": "開放前の Lv.4 付近で数週間足止めされず、検証済みの防衛拠点へ無損失で AC1 を移行可能。", "src": ["r_city", "r_5d", "r_ac26", "lzg_gw"]}], "checklistTitle": "R4 開幕準備チェックリスト（端末に自動保存）", "resetBtn": "チェックをリセット", "checks": [{"id": "c1", "text": "同盟内決定＆外交：現在の S1 保有都市を奪還するか Lv.1 から新ルートを選ぶかを決め、開幕前に #792 の他同盟と都市割り当てを交渉・確定する", "src": ["r_map", "r_quick26", "r_city"]}, {"id": "c2", "text": "水曜開幕後に最速ログインして Rally Point（端から10タイル以上）を置く R4/R5 を1名指定", "src": ["r_quick26", "r_ac26"]}, {"id": "c3", "text": "全体周知：燃料 (Fuel) の備蓄開始、バッジ（水）/パワーコア（木）は通常 VS 消費、そして S2 開幕直前に建築枠（ビルダー）を必ず空けておく（開幕日を跨ぐ長時間アップグレード禁止）", "src": ["lzg_w", "hg26", "r_5d"]}, {"id": "c4", "text": "初日：AC1 を即時建設し全員 Smart Greenhouse 2基を配置、各都市の実際のシールド解除タイマーを確認", "src": ["hg26", "r_shield"]}, {"id": "c5", "text": "第1〜2週：Frostbanes 優先→雪豹の徹底、Bio Lab 26〜29 最優先、戦闘建築 (Command Post 等) の着工見送り", "src": ["hg26", "lzg_w"]}, {"id": "c6", "text": "Glory War 前（3〜4週）：Lv.4 付近の山岳確認、AC1 移設 (100k)、開戦前の AC2/AC3・小建築解体、ミサイル阻止ラリー担当の決定", "src": ["r_ac26", "lzg_gw", "r_miss"]}]}, "footer": "R4 内部戦略リファレンス • Server #792 Everfrost Era • 全項目の横にコミュニティガイドおよび先行サーバー報告の直接リンクを添付しています。", "speculation": {"badge": "予測・推測 • サーバー #792 開幕見込み", "title": "シーズン2 開幕時期の予測（#792 サーバーデータ基準）", "disclaimer": "#792 の公式スケジュールは非公開です。以下の日程は本サーバーの現状（S1 タイマー終了・S1 都市報酬配布済み）と、2週間周期の State Ruler (SvS) Capital Clash（毎週土曜 12:00 AT / 14:00 UTC）に基づく R4 の予測です。", "disclaimerSrc": ["hexhq", "r_s1end", "r_clock", "r_cool"], "pickerLabel": "基準日 — 次の第1ラウンド Capital Clash（土曜日）：", "pickerHint": "土曜日を変更すると、両シナリオの予測日程が自動再計算されます（端末に保存）。", "scenarios": {"aTitle": "シナリオ A — 早期開幕（SvS 第1ラウンド後）", "aTrigger": "第1ラウンド Capital Clash の約1日前または終了直後に96時間 Everfrost アイコンが出現。", "aSrc": ["r_s1end"], "bTitle": "シナリオ B — SvS 2ラウンド完走後（最有力）", "bTrigger": "第1・第2ラウンドを完走し、第2ラウンド終了直後に96時間アイコンが出現。", "bSrc": ["r_clock", "r_cool", "r_timing"]}, "labels": {"clash1": "第1ラウンド Capital Clash", "clash2": "第2ラウンド Capital Clash", "icon": "96h アイコン出現予測", "launch": "S2 開幕予測", "launchTime": "水曜 ~06:00 AT (08:00 UTC)", "launchNoteB": "水曜 ~06:00 AT（一部サーバーでは火曜 ~08:00 AT）", "confirmTitle": "#792 がどちらになるかの確認方法：", "confirmText": "第1ラウンド Capital Clash 当日（土曜夜）にホーム画面を確認してください。96時間 Everfrost カウントダウンが出ればシナリオ A（約4日後に開幕）、出なければシナリオ B（翌週の第2ラウンド後）です。"}}}};
+    const LANG_ORDER = ["en", "zh", "th", "fil", "ja"];
+
+    const STORAGE_LANG_KEY = "lastz_s2_r4_lang";
+    const STORAGE_CHECK_KEY = "lastz_s2_r4_checks";
+    const STORAGE_CLASH_KEY = "lastz_s2_r4_clash_date";
+    const DEFAULT_CLASH_DATE = "2026-12-19";
+
+    function getClashDate() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const fromUrl = params.get("clash");
+        if (fromUrl && /^\d{4}-\d{2}-\d{2}$/.test(fromUrl)) return fromUrl;
+        const saved = localStorage.getItem(STORAGE_CLASH_KEY);
+        if (saved && /^\d{4}-\d{2}-\d{2}$/.test(saved)) return saved;
+      } catch (_) {}
+      return DEFAULT_CLASH_DATE;
+    }
+
+    function saveClashDate(val) {
+      try {
+        localStorage.setItem(STORAGE_CLASH_KEY, val);
+      } catch (_) {}
+    }
+
+    function addDaysISO(iso, days) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + days));
+      return dt;
+    }
+
+    function fmtDate(dt, lang) {
+      const localeMap = { en: "en-US", zh: "zh-CN", th: "th-TH", fil: "en-PH", ja: "ja-JP" };
+      try {
+        return new Intl.DateTimeFormat(localeMap[lang] || "en-US", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          timeZone: "UTC"
+        }).format(dt);
+      } catch (_) {
+        return dt.toISOString().slice(0, 10);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderSources(keys, asBlock = false) {
+      if (!keys || !keys.length) return "";
+      const links = keys
+        .filter((k) => SOURCES[k])
+        .map((k) => {
+          const s = SOURCES[k];
+          return `<a class="src-pill" href="${s.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)} ↗</a>`;
+        })
+        .join("");
+      return asBlock
+        ? `<div class="row-sources">${links}</div>`
+        : `<span class="src-group">${links}</span>`;
+    }
+
+    function getSavedChecks() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_CHECK_KEY) || "{}");
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveChecks(state) {
+      try {
+        localStorage.setItem(STORAGE_CHECK_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    let currentLang = (() => {
+      try {
+        const saved = localStorage.getItem(STORAGE_LANG_KEY);
+        if (saved && DATA[saved]) return saved;
+      } catch (_) {}
+      return "en";
+    })();
+
+    function renderLangBar() {
+      const bar = document.getElementById("lang-bar");
+      bar.innerHTML = LANG_ORDER.map((code) => {
+        const active = code === currentLang ? "active" : "";
+        return `<button class="lang-btn ${active}" data-lang="${code}" role="tab" aria-selected="${code === currentLang}">${escapeHtml(DATA[code].langName)}</button>`;
+      }).join("");
+
+      bar.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentLang = btn.dataset.lang;
+          try {
+            localStorage.setItem(STORAGE_LANG_KEY, currentLang);
+          } catch (_) {}
+          document.documentElement.lang = currentLang;
+          render();
+        });
+      });
+    }
+
+    function renderSpeculation(sp, lang) {
+      const clashIso = getClashDate();
+      const clash1 = addDaysISO(clashIso, 0);
+      const iconA = addDaysISO(clashIso, 0);
+      const launchA = addDaysISO(clashIso, 4);
+      const clash2 = addDaysISO(clashIso, 7);
+      const iconB = addDaysISO(clashIso, 7);
+      const launchB = addDaysISO(clashIso, 11);
+
+      return `
+        <div class="spec-box" id="s2-speculation">
+          <div class="spec-badge">${escapeHtml(sp.badge)}</div>
+          <div class="spec-title">${escapeHtml(sp.title)}</div>
+          <div class="spec-disclaimer">${escapeHtml(sp.disclaimer)}${renderSources(sp.disclaimerSrc)}</div>
+
+          <div class="spec-picker-row">
+            <label for="clash-date-input">${escapeHtml(sp.pickerLabel)}</label>
+            <input type="date" id="clash-date-input" value="${escapeHtml(clashIso)}" />
+            <div class="spec-picker-hint">${escapeHtml(sp.pickerHint)}</div>
+          </div>
+
+          <div class="spec-grid">
+            <div class="spec-card">
+              <div class="spec-card-title">${escapeHtml(sp.scenarios.aTitle)}</div>
+              <div class="spec-card-trigger">${escapeHtml(sp.scenarios.aTrigger)}${renderSources(sp.scenarios.aSrc)}</div>
+              <ul class="spec-dates">
+                <li><span class="k">${escapeHtml(sp.labels.clash1)}</span><span class="v">${escapeHtml(fmtDate(clash1, lang))}</span></li>
+                <li><span class="k">${escapeHtml(sp.labels.icon)}</span><span class="v">~${escapeHtml(fmtDate(iconA, lang))}</span></li>
+                <li class="highlight"><span class="k">${escapeHtml(sp.labels.launch)}</span><span class="v">${escapeHtml(fmtDate(launchA, lang))}<br/><small>${escapeHtml(sp.labels.launchTime)}</small></span></li>
+              </ul>
+            </div>
+
+            <div class="spec-card">
+              <div class="spec-card-title">${escapeHtml(sp.scenarios.bTitle)}</div>
+              <div class="spec-card-trigger">${escapeHtml(sp.scenarios.bTrigger)}${renderSources(sp.scenarios.bSrc)}</div>
+              <ul class="spec-dates">
+                <li><span class="k">${escapeHtml(sp.labels.clash1)} → ${escapeHtml(sp.labels.clash2)}</span><span class="v">${escapeHtml(fmtDate(clash2, lang))}</span></li>
+                <li><span class="k">${escapeHtml(sp.labels.icon)}</span><span class="v">~${escapeHtml(fmtDate(iconB, lang))}</span></li>
+                <li class="highlight"><span class="k">${escapeHtml(sp.labels.launch)}</span><span class="v">${escapeHtml(fmtDate(launchB, lang))}<br/><small>${escapeHtml(sp.labels.launchNoteB)}</small></span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="spec-confirm">
+            <strong>${escapeHtml(sp.labels.confirmTitle)}</strong>
+            ${escapeHtml(sp.labels.confirmText)}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const d = DATA[currentLang];
+      const checksState = getSavedChecks();
+
+      document.getElementById("top-badge").textContent = d.badge;
+      renderLangBar();
+
+      const navHtml = d.nav
+        .map((item) => `<a href="#${item.id}">${escapeHtml(item.label)}</a>`)
+        .join("");
+
+      const sec1Rows = d.sec1.rows
+        .map((r) => `
+          <tr>
+            <td class="col-key">${escapeHtml(r.c0)}${renderSources(r.src, true)}</td>
+            <td>${escapeHtml(r.c1)}</td>
+            <td>${escapeHtml(r.c2)}</td>
+          </tr>
+        `)
+        .join("");
+
+      const renderCards = (items) =>
+        items
+          .map((item) => `
+            <div class="fact-card">
+              <div class="fact-title">${escapeHtml(item.title)}</div>
+              <div class="fact-body">${escapeHtml(item.text)}${renderSources(item.src)}</div>
+            </div>
+          `)
+          .join("");
+
+      const renderConflict = (c) => `
+        <div class="conflict-box">
+          <div class="conflict-label">${escapeHtml(c.label)}</div>
+          <div class="conflict-text">${escapeHtml(c.text)}${renderSources(c.src)}</div>
+        </div>
+      `;
+
+      const planRows = d.sec5.planRows
+        .map((r) => `
+          <tr>
+            <td class="col-key">${escapeHtml(r.c0)}${renderSources(r.src, true)}</td>
+            <td>${escapeHtml(r.c1)}</td>
+            <td>${escapeHtml(r.c2)}</td>
+          </tr>
+        `)
+        .join("");
+
+      const checksHtml = d.sec5.checks
+        .map((item) => {
+          const checked = !!checksState[item.id];
+          return `
+            <label class="check-item ${checked ? "done" : ""}">
+              <input type="checkbox" data-check-id="${item.id}" ${checked ? "checked" : ""} />
+              <span class="check-text">${escapeHtml(item.text)}${renderSources(item.src)}</span>
+            </label>
+          `;
+        })
+        .join("");
+
+      document.getElementById("app").innerHTML = `
+        <header>
+          <h1>${escapeHtml(d.title)}</h1>
+          <p class="subtitle">${escapeHtml(d.subtitle)}</p>
+          <div class="source-note">${escapeHtml(d.sourceNote)}</div>
+        </header>
+
+        <nav class="quick-nav" aria-label="Section navigation">${navHtml}</nav>
+
+        <section id="launch">
+          <h2>${escapeHtml(d.sec2.heading)}</h2>
+          <div class="critical-box">
+            <div class="critical-label">${escapeHtml(d.sec2.resetAlert.label)}</div>
+            <div class="critical-text">${escapeHtml(d.sec2.resetAlert.text)}${renderSources(d.sec2.resetAlert.src)}</div>
+          </div>
+          ${renderSpeculation(d.speculation, currentLang)}
+          <div class="fact-list">${renderCards(d.sec2.items)}</div>
+          ${renderConflict(d.sec2.conflict)}
+        </section>
+
+        <section id="ac">
+          <h2>${escapeHtml(d.sec3.heading)}</h2>
+          <div class="fact-list">${renderCards(d.sec3.items)}</div>
+          ${d.sec3.conflicts.map(renderConflict).join("")}
+        </section>
+
+        <section id="glory">
+          <h2>${escapeHtml(d.sec4.heading)}</h2>
+          <div class="fact-list">${renderCards(d.sec4.items)}</div>
+          ${renderConflict(d.sec4.conflict)}
+        </section>
+
+        <section id="verdict">
+          <h2>${escapeHtml(d.sec1.heading)}</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>${escapeHtml(d.sec1.tableHeaders[0])}</th>
+                  <th>${escapeHtml(d.sec1.tableHeaders[1])}</th>
+                  <th>${escapeHtml(d.sec1.tableHeaders[2])}</th>
+                </tr>
+              </thead>
+              <tbody>${sec1Rows}</tbody>
+            </table>
+          </div>
+          <div class="verdict-box">
+            <div class="verdict-label">${escapeHtml(d.sec1.verdictTitle)}</div>
+            <div class="verdict-text">${escapeHtml(d.sec1.verdictText)}${renderSources(d.sec1.verdictSrc)}</div>
+          </div>
+        </section>
+
+        <section id="plan">
+          <h2>${escapeHtml(d.sec5.heading)}</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>${escapeHtml(d.sec5.planHeaders[0])}</th>
+                  <th>${escapeHtml(d.sec5.planHeaders[1])}</th>
+                  <th>${escapeHtml(d.sec5.planHeaders[2])}</th>
+                </tr>
+              </thead>
+              <tbody>${planRows}</tbody>
+            </table>
+          </div>
+
+          <div class="checklist-box">
+            <div class="checklist-head">
+              <div class="checklist-title">${escapeHtml(d.sec5.checklistTitle)}</div>
+              <button class="reset-btn" id="reset-checks">${escapeHtml(d.sec5.resetBtn)}</button>
+            </div>
+            <div id="checklist-items">${checksHtml}</div>
+          </div>
+        </section>
+
+        <footer>${escapeHtml(d.footer)}</footer>
+      `;
+
+      document.querySelectorAll('input[data-check-id]').forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          const id = e.target.dataset.checkId;
+          const st = getSavedChecks();
+          st[id] = e.target.checked;
+          saveChecks(st);
+          e.target.closest(".check-item").classList.toggle("done", e.target.checked);
+        });
+      });
+
+      document.getElementById("reset-checks").addEventListener("click", () => {
+        saveChecks({});
+        render();
+      });
+
+      const clashInput = document.getElementById("clash-date-input");
+      if (clashInput) {
+        clashInput.addEventListener("change", (e) => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) {
+            saveClashDate(e.target.value);
+            render();
+          }
+        });
+      }
+    }
+
+    document.documentElement.lang = currentLang;
+    render();
+  </script>
+</body>
+</html>
