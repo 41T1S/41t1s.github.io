@@ -44,6 +44,13 @@
     .tab-active { border-bottom: 2px solid #7E8C54; color: #dce4c7; background-color: #23281c; }
     .tab-inactive { border-bottom: 2px solid transparent; color: #a8b09b; }
     .tab-inactive:hover { color: #f3f5ef; background-color: #22271b; }
+    @media (min-width: 768px) {
+      #results-sub-switcher,
+      #upgrades-sub-switcher {
+        position: sticky;
+        top: var(--sticky-header-h, 96px);
+      }
+    }
 
     /* Clean modal visibility (never mixes Tailwind hidden & flex) */
     .modal-overlay {
@@ -60,6 +67,31 @@
     .modal-overlay.is-open {
       display: flex;
     }
+
+    /* Custom 0.5s delayed floating tooltip (stays visible while hovered) */
+    #app-tooltip {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      max-width: 270px;
+      padding: 0.45rem 0.7rem;
+      border-radius: 0.5rem;
+      background-color: #11150d;
+      border: 1px solid rgba(126, 140, 84, 0.85);
+      color: #f3f5ef;
+      font-size: 11px;
+      line-height: 1.45;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px);
+      transition: opacity 140ms ease, transform 140ms ease;
+    }
+    #app-tooltip.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col bg-[#191d14] text-[#f3f5ef] selection:bg-[#7E8C54]/35">
@@ -68,7 +100,7 @@
   <div id="alliance-banner" class="hidden bg-amber-950/50 border-b border-amber-500/40 px-4 py-2 text-center text-xs text-amber-200 thai-safe"></div>
 
   <!-- STREAMLINED HEADER & NAVIGATION -->
-  <header class="md:sticky top-0 z-40 bg-[#191d14]/95 backdrop-blur border-b border-[#3c4430]">
+  <header id="app-header" class="md:sticky top-0 z-40 bg-[#191d14]/95 backdrop-blur border-b border-[#3c4430]">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-8 h-8 rounded-lg bg-[#7E8C54] border border-[#8E9E60] flex items-center justify-center font-mono font-bold text-xs tracking-tight text-[#11140d] shrink-0">
@@ -87,7 +119,7 @@
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <span id="autosave-mobile" class="hidden text-[10px] font-mono text-[#a8b09b]"></span>
 
-        <select id="lang-selector" onchange="setLanguage(this.value)" aria-label="Language" class="px-2 py-1.5 rounded-lg bg-[#23281c] border border-[#3c4430] text-xs font-medium text-[#f3f5ef] focus:outline-none focus:border-[#7E8C54] cursor-pointer">
+        <select id="lang-selector" onchange="setLanguage(this.value)" aria-label="Language" data-tip-i18n="tipLang" class="px-2 py-1.5 rounded-lg bg-[#23281c] border border-[#3c4430] text-xs font-medium text-[#f3f5ef] focus:outline-none focus:border-[#7E8C54] cursor-pointer">
           <option value="en">EN</option>
           <option value="th">TH ไทย</option>
           <option value="ja">JA 日本語</option>
@@ -95,14 +127,14 @@
           <option value="zh">ZH 中文</option>
         </select>
 
-        <button type="button" onclick="openHelpModal()" title="Quick Guide &amp; Notice" class="px-2.5 py-1.5 rounded-lg bg-[#23281c] hover:bg-[#313827] border border-[#3c4430] text-xs font-medium text-[#d7ddd0] hover:text-[#f3f5ef] transition cursor-pointer flex items-center gap-1">
+        <button type="button" onclick="openHelpModal()" data-tip-i18n="tipGuide" class="px-2.5 py-1.5 rounded-lg bg-[#23281c] hover:bg-[#313827] border border-[#3c4430] text-xs font-medium text-[#d7ddd0] hover:text-[#f3f5ef] transition cursor-pointer flex items-center gap-1">
           <span class="font-mono font-bold text-[#7E8C54]">?</span>
           <span class="hidden sm:inline" data-i18n="btnHelp">Guide</span>
         </button>
 
         <!-- CLEAR SAVE / LOAD JSON & TOOLS MENU -->
         <div class="relative" id="data-menu-wrap">
-          <button type="button" onclick="toggleDataMenu(event)" class="px-2.5 py-1.5 rounded-lg bg-[#23281c] hover:bg-[#313827] border border-[#7E8C54]/60 text-xs font-medium text-[#f3f5ef] transition cursor-pointer flex items-center gap-1.5">
+          <button type="button" onclick="toggleDataMenu(event)" data-tip-i18n="tipSaveLoad" class="px-2.5 py-1.5 rounded-lg bg-[#23281c] hover:bg-[#313827] border border-[#7E8C54]/60 text-xs font-medium text-[#f3f5ef] transition cursor-pointer flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5 text-[#7E8C54] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"></path>
             </svg>
@@ -136,15 +168,14 @@
               <span data-i18n="btnSample">Load Sample</span>
               <span class="text-[10px] text-[#7d8570]">Demo</span>
             </button>
-            <button type="button" onclick="closeDataMenu(); openResetModal()" class="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-rose-950/50 text-rose-300 cursor-pointer" data-i18n="btnReset">Reset</button>
-            <button type="button" onclick="closeDataMenu(); openAdminGate()" class="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[#313827] text-[#a8b09b] flex items-center justify-between cursor-pointer">
-              <span>⚙ Admin</span>
-              <span class="text-[10px] font-mono text-[#7d8570]">PIN</span>
-            </button>
           </div>
         </div>
 
-        <button type="button" onclick="runOptimizationAndSwitch()" class="px-3 sm:px-3.5 py-1.5 rounded-lg bg-[#7E8C54] text-[#11140d] hover:bg-[#8E9E60] active:scale-[0.99] transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+        <button type="button" onclick="openResetModal()" data-tip-i18n="tipReset" class="px-2.5 py-1.5 rounded-lg bg-[#23281c] hover:bg-rose-950/60 border border-[#3c4430] hover:border-rose-500/50 text-xs font-medium text-[#a8b09b] hover:text-rose-300 transition cursor-pointer" data-i18n="btnReset">Reset</button>
+
+        <button type="button" onclick="openAdminGate()" data-tip-i18n="tipAdmin" class="px-2 py-1.5 rounded-lg bg-[#23281c] hover:bg-[#313827] border border-[#3c4430] text-xs font-medium text-[#a8b09b] hover:text-[#f3f5ef] transition cursor-pointer">⚙</button>
+
+        <button type="button" onclick="runOptimizationAndSwitch()" data-tip-i18n="tipCalculate" class="px-3 sm:px-3.5 py-1.5 rounded-lg bg-[#7E8C54] text-[#11140d] hover:bg-[#8E9E60] active:scale-[0.99] transition text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
           <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
           <span data-i18n="btnCalculate">Calculate Optimal</span>
         </button>
@@ -155,28 +186,28 @@
     <div class="border-t border-[#3c4430]/70">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center justify-between gap-2">
         <nav class="flex overflow-x-auto">
-          <button data-tab="heroes" onclick="switchTab('heroes')" class="tab-btn px-3.5 py-2.5 text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer tab-active">
+          <button data-tab="heroes" onclick="switchTab('heroes')" data-tip-i18n="tipTabHeroes" class="tab-btn px-3.5 py-2.5 text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer tab-active">
             <span id="nav-num-heroes" class="tabular text-[11px] opacity-70">1.</span>
             <span data-i18n="tabLabelHeroes">Heroes</span>
             <span id="badge-heroes" class="tabular text-[10px] px-1.5 py-0.5 rounded bg-[#191d14] border border-[#3c4430] text-[#a8b09b]">0</span>
           </button>
-          <button id="tab-btn-equipment" data-tab="equipment" onclick="switchTab('equipment')" class="tab-btn tab-inactive hidden px-3.5 py-2.5 text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer">
+          <button id="tab-btn-equipment" data-tab="equipment" onclick="switchTab('equipment')" data-tip-i18n="tipTabGear" class="tab-btn tab-inactive hidden px-3.5 py-2.5 text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer">
             <span id="lock-icon-gear" class="hidden"></span>
             <span id="nav-num-equipment" class="tabular text-[11px] opacity-70">2.</span>
             <span data-i18n="tabLabelGear">Equipment</span>
             <span id="badge-gear" class="tabular text-[10px] px-1.5 py-0.5 rounded bg-[#191d14] border border-[#3c4430] text-[#a8b09b]">0</span>
           </button>
-          <button data-tab="troops" onclick="switchTab('troops')" class="tab-btn tab-inactive px-3.5 py-2.5 text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer">
+          <button data-tab="troops" onclick="switchTab('troops')" data-tip-i18n="tipTabTroops" class="tab-btn tab-inactive px-3.5 py-2.5 text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer">
             <span id="nav-num-troops" class="tabular text-[11px] opacity-70">2.</span>
             <span data-i18n="tabLabelTroops">Camps &amp; Troops</span>
             <span id="badge-troops" class="tabular text-[10px] px-1.5 py-0.5 rounded bg-[#191d14] border border-[#3c4430] text-[#a8b09b]">OFF</span>
           </button>
-          <button data-tab="results" onclick="switchTab('results')" class="tab-btn tab-inactive px-3.5 py-2.5 text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer">
+          <button data-tab="results" onclick="switchTab('results')" data-tip-i18n="tipTabResults" class="tab-btn tab-inactive px-3.5 py-2.5 text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer">
             <span id="nav-num-results" class="tabular text-[11px] opacity-70">3.</span>
             <span data-i18n="tabLabelResults">Formations</span>
             <span id="badge-results" class="tabular text-[10px] px-1.5 py-0.5 rounded bg-[#191d14] border border-[#3c4430] text-[#a8b09b]">—</span>
           </button>
-          <button data-tab="fragments" onclick="switchTab('fragments')" class="tab-btn tab-inactive px-3.5 py-2.5 text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer">
+          <button data-tab="fragments" onclick="switchTab('fragments')" data-tip-i18n="tipTabUpgrades" class="tab-btn tab-inactive px-3.5 py-2.5 text-xs font-medium whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer">
             <span id="nav-num-fragments" class="tabular text-[11px] opacity-70">4.</span>
             <span data-i18n="tabLabelFragments">Upgrades</span>
             <span id="badge-fragments" class="tabular text-[10px] px-1.5 py-0.5 rounded bg-[#191d14] border border-[#3c4430] text-[#a8b09b]">0</span>
@@ -184,7 +215,7 @@
         </nav>
 
         <!-- COMPACT STRIP-ARMOR (ADVANCED MODE) TOGGLE -->
-        <button type="button" id="nav-gear-mode-btn" onclick="setGearMode(state.gearMode === 'advanced' ? 'basic' : 'advanced')" title="Toggle Advanced Equipment Optimization (Strip Armor)" class="shrink-0 my-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition flex items-center gap-1.5 cursor-pointer bg-[#23281c] border-[#3c4430] text-[#a8b09b] hover:text-[#f3f5ef] hover:border-[#7E8C54]">
+        <button type="button" id="nav-gear-mode-btn" onclick="setGearMode(state.gearMode === 'advanced' ? 'basic' : 'advanced')" data-tip-i18n="tipNavArmorMode" class="shrink-0 my-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition flex items-center gap-1.5 cursor-pointer bg-[#23281c] border-[#3c4430] text-[#a8b09b] hover:text-[#f3f5ef] hover:border-[#7E8C54]">
           <span id="nav-gear-mode-dot" class="w-2 h-2 rounded-full bg-[#545f43]"></span>
           <span id="nav-gear-mode-label" class="whitespace-nowrap">Strip Armor: OFF</span>
         </button>
@@ -199,54 +230,61 @@
     <!-- MODULE 1: HERO ROSTER (VISUAL PICKER + CLEAN EDITOR)      -->
     <!-- ========================================================= -->
     <section id="tab-heroes" class="tab-panel space-y-4">
-      <!-- COMPACT 1-LINE GUIDED STATUS BAR (WITH DIRECT IMPORT / SAVE JSON) -->
+      <!-- COMPACT 1-LINE GUIDED STATUS BAR (ALWAYS-VISIBLE IMPORT & SAVE JSON) -->
       <div id="empty-roster-hint" class="px-3.5 py-2.5 rounded-lg bg-[#23281c] border border-[#3c4430] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div id="hero-step-message" class="text-xs text-[#d7ddd0] thai-safe">Step 1: Tap the heroes you own below (need 5+), import a saved .json backup, or try the sample.</div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <button id="hero-step-import-btn" type="button" onclick="document.getElementById('import-file-input').click()" class="px-3 py-1.5 rounded-lg bg-[#191d14] hover:bg-[#313827] border border-sky-500/45 text-xs font-medium text-sky-200 cursor-pointer flex items-center gap-1">
+          <button id="hero-step-import-btn" type="button" onclick="document.getElementById('import-file-input').click()" data-tip-i18n="tipImportJson" class="px-3 py-1.5 rounded-lg bg-[#191d14] hover:bg-[#313827] border border-sky-500/45 text-xs font-medium text-sky-200 cursor-pointer flex items-center gap-1">
             <span class="font-mono">↑</span>
             <span data-i18n="btnImport">Import JSON</span>
           </button>
-          <button id="hero-step-sample-btn" type="button" onclick="loadSampleData()" class="px-3 py-1.5 rounded-lg bg-[#2a3022] hover:bg-[#39412e] border border-[#3c4430] text-xs font-medium text-[#f3f5ef] cursor-pointer" data-i18n="btnSample">Load Sample</button>
-          <button id="hero-step-save-btn" type="button" onclick="exportJSON()" class="hidden px-3 py-1.5 rounded-lg bg-[#191d14] hover:bg-[#313827] border border-[#7E8C54]/60 text-xs font-medium text-[#dce4c7] cursor-pointer flex items-center gap-1">
+          <button id="hero-step-save-btn" type="button" onclick="exportJSON()" data-tip-i18n="tipSaveJson" class="px-3 py-1.5 rounded-lg bg-[#191d14] hover:bg-[#313827] border border-[#7E8C54]/60 text-xs font-medium text-[#dce4c7] cursor-pointer flex items-center gap-1">
             <span class="font-mono text-[#7E8C54]">↓</span>
             <span data-i18n="btnSaveShort">Save JSON</span>
           </button>
-          <button id="hero-step-next-btn" type="button" onclick="goNextFromHeroes()" class="hidden px-3.5 py-1.5 rounded-lg bg-[#7E8C54] hover:bg-[#8E9E60] text-[#11140d] text-xs font-semibold cursor-pointer" data-i18n="btnNextCamps">Next: Camps &amp; Troops →</button>
+          <button id="hero-step-sample-btn" type="button" onclick="loadSampleData()" data-tip-i18n="tipLoadSample" class="px-3 py-1.5 rounded-lg bg-[#2a3022] hover:bg-[#39412e] border border-[#3c4430] text-xs font-medium text-[#f3f5ef] cursor-pointer" data-i18n="btnSample">Load Sample</button>
+          <button id="hero-step-next-btn" type="button" onclick="goNextFromHeroes()" data-tip-i18n="tipNextStep" class="hidden px-3.5 py-1.5 rounded-lg bg-[#7E8C54] hover:bg-[#8E9E60] text-[#11140d] text-xs font-semibold cursor-pointer" data-i18n="btnNextCamps">Next: Camps &amp; Troops →</button>
         </div>
       </div>
 
-      <!-- COMPACT 1-LINE ADVANCED STRIP-ARMOR REMINDER (ONLY SHOWN WHEN ADVANCED MODE IS ON) -->
-      <div id="gear-mode-card" class="hidden px-3.5 py-2.5 rounded-lg bg-amber-950/30 border border-amber-500/45 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-200">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="gear-mode-pill" class="px-2 py-0.5 rounded text-[10px] font-mono border bg-amber-950/70 border-amber-500/50 text-amber-300 shrink-0">ADVANCED</span>
-          <span id="gear-mode-instructions" class="thai-safe" data-i18n="gearModeAdvOneLiner">Advanced Mode ON — Unequip armor in-game before entering Hero CP, then add your gear in the Equipment tab.</span>
+      <!-- COMPACT 1-LINE ARMOR MODE BAR (ALWAYS VISIBLE IN BOTH BASIC & ADVANCED MODES) -->
+      <div id="gear-mode-card" class="px-3.5 py-2.5 rounded-lg bg-[#23281c] border border-[#3c4430] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span class="font-semibold text-[#f3f5ef] shrink-0" data-i18n="armorModeLbl">Armor Mode:</span>
+          <div class="inline-flex rounded-lg bg-[#191d14] border border-[#3c4430] p-0.5 shrink-0">
+            <button type="button" id="btn-gear-basic" onclick="setGearMode('basic')" data-tip-i18n="tipArmorBasic" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#7E8C54] text-[#11140d] cursor-pointer" data-i18n="armorModeBasicShort">With Armor (Fast)</button>
+            <button type="button" id="btn-gear-advanced" onclick="setGearMode('advanced')" data-tip-i18n="tipArmorAdv" class="px-2.5 py-1 rounded-md text-[11px] font-medium text-[#a8b09b] hover:text-[#f3f5ef] cursor-pointer" data-i18n="armorModeAdvShort">Strip Armor (Tab 2)</button>
+          </div>
+          <span id="gear-mode-pill" class="hidden"></span>
         </div>
-        <button type="button" onclick="setGearMode('basic')" class="text-[11px] font-mono text-amber-300 hover:text-white underline self-start sm:self-auto shrink-0 cursor-pointer" data-i18n="gearModeBasic">Basic (With Current Armor)</button>
+        <span id="gear-mode-instructions" class="text-[11px] text-[#a8b09b] thai-safe">Basic Mode — Keep armor ON in-game &amp; enter Hero CP as shown. Switch to Strip Armor to optimize equipment.</span>
       </div>
 
-      <!-- PART A: VISUAL HERO PICKER (COLLAPSIBLE PORTRAIT GRID) -->
-      <div class="rounded-lg bg-[#23281c] border border-[#3c4430] overflow-hidden">
-        <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-[#2a3022]/60 border-b border-[#3c4430]/70">
-          <button type="button" onclick="toggleHeroPicker()" class="flex items-center gap-2 text-xs font-semibold text-[#f3f5ef] hover:text-[#dce4c7] cursor-pointer">
-            <span id="hero-picker-chevron" class="text-[10px] text-[#7E8C54] font-mono">▾</span>
+      <!-- PART A: VISUAL HERO PICKER (PROMINENT ESSENTIAL CONTROL) -->
+      <div class="rounded-xl bg-[#23281c] border border-[#7E8C54]/60 shadow-sm overflow-hidden">
+        <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 bg-[#2a3022]/85 border-b border-[#3c4430]/70">
+          <button type="button" id="hero-picker-btn" onclick="toggleHeroPicker()" data-tip-i18n="tipPickHeroes" class="px-3 py-1.5 rounded-lg bg-[#7E8C54]/20 hover:bg-[#7E8C54]/30 border border-[#7E8C54] text-xs font-semibold text-[#f3f5ef] transition cursor-pointer flex items-center gap-2 shadow-sm">
+            <span class="w-5 h-5 rounded-md bg-[#7E8C54] text-[#11140d] flex items-center justify-center shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+            </span>
             <span id="hero-picker-title">Pick / Add Heroes (0/36)</span>
+            <span id="hero-picker-chevron" class="text-[11px] text-[#dce4c7] font-mono ml-0.5">▾</span>
           </button>
           <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="setHeroFactionFilter('ALL')" data-ffilter="ALL" class="ffilter-btn px-2.5 py-1 rounded-md text-[11px] font-medium border border-[#7E8C54] bg-[#7E8C54] text-[#11140d] cursor-pointer">
+            <button onclick="setHeroFactionFilter('ALL')" data-ffilter="ALL" data-tip-i18n="tipFilterFaction" class="ffilter-btn px-2.5 py-1 rounded-md text-[11px] font-medium border border-[#7E8C54] bg-[#7E8C54] text-[#11140d] cursor-pointer">
               <span data-i18n="filterAll">All</span> (<span id="count-all" class="tabular">36</span>)
             </button>
-            <button onclick="setHeroFactionFilter('BR')" data-ffilter="BR" class="ffilter-btn px-2.5 py-1 rounded-md text-[11px] font-medium border border-[#3c4430] bg-[#191d14] text-[#f3f5ef] hover:border-[#e11d48] flex items-center gap-1 cursor-pointer">
+            <button onclick="setHeroFactionFilter('BR')" data-ffilter="BR" data-tip-i18n="tipFilterFaction" class="ffilter-btn px-2.5 py-1 rounded-md text-[11px] font-medium border border-[#3c4430] bg-[#191d14] text-[#f3f5ef] hover:border-[#e11d48] flex items-center gap-1 cursor-pointer">
               <span class="w-2 h-2 rounded-full bg-[#e11d48]"></span><span>BR</span> (<span id="count-br" class="tabular">12</span>)
             </button>
-            <button onclick="setHeroFactionFilter('WOD')" data-ffilter="WOD" class="ffilter-btn px-2.5 py-1 rounded-md text-[11px] font-medium border border-[#3c4430] bg-[#191d14] text-[#f3f5ef] hover:border-[#38bdf8] flex items-center gap-1 cursor-pointer">
+            <button onclick="setHeroFactionFilter('WOD')" data-ffilter="WOD" data-tip-i18n="tipFilterFaction" class="ffilter-btn px-2.5 py-1 rounded-md text-[11px] font-medium border border-[#3c4430] bg-[#191d14] text-[#f3f5ef] hover:border-[#38bdf8] flex items-center gap-1 cursor-pointer">
               <span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span><span>WoD</span> (<span id="count-wod" class="tabular">12</span>)
             </button>
-            <button onclick="setHeroFactionFilter('GOO')" data-ffilter="GOO" class="ffilter-btn px-2.5 py-1 rounded-md text-[11px] font-medium border border-[#3c4430] bg-[#191d14] text-[#f3f5ef] hover:border-[#f59e0b] flex items-center gap-1 cursor-pointer">
+            <button onclick="setHeroFactionFilter('GOO')" data-ffilter="GOO" data-tip-i18n="tipFilterFaction" class="ffilter-btn px-2.5 py-1 rounded-md text-[11px] font-medium border border-[#3c4430] bg-[#191d14] text-[#f3f5ef] hover:border-[#f59e0b] flex items-center gap-1 cursor-pointer">
               <span class="w-2 h-2 rounded-full bg-[#f59e0b]"></span><span>GoO</span> (<span id="count-goo" class="tabular">12</span>)
             </button>
             <input id="hero-search" type="text" oninput="renderHeroes()" data-i18n-placeholder="searchHeroPh" placeholder="Search hero..." class="px-2.5 py-1 rounded-md bg-[#191d14] border border-[#3c4430] text-[11px] text-[#f3f5ef] placeholder-[#7d8570] focus:outline-none focus:border-[#7E8C54] w-28 sm:w-36">
-            <button type="button" onclick="openAddHeroModal()" class="px-2.5 py-1 rounded-md bg-[#191d14] hover:bg-[#313827] border border-[#3c4430] text-[11px] font-medium text-[#d7ddd0] transition cursor-pointer" data-i18n="addCustomHero">+ Custom Hero</button>
+            <button type="button" onclick="openAddHeroModal()" data-tip-i18n="tipAddCustomHero" class="px-2.5 py-1 rounded-md bg-[#191d14] hover:bg-[#313827] border border-[#3c4430] text-[11px] font-medium text-[#d7ddd0] transition cursor-pointer" data-i18n="addCustomHero">+ Custom Hero</button>
             <input id="filter-owned-only" type="checkbox" class="hidden" onchange="renderHeroes()">
           </div>
         </div>
@@ -261,7 +299,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
           <h2 id="your-heroes-heading" class="text-xs sm:text-sm font-semibold text-[#f3f5ef]">Your Roster (0)</h2>
           <div class="flex items-center gap-2">
-            <button type="button" id="btn-toggle-all-hero-details" onclick="toggleAllHeroDetails()" class="px-2.5 py-1 rounded-lg bg-[#23281c] hover:bg-[#313827] border border-[#3c4430] text-[11px] font-medium text-[#a8b09b] hover:text-[#f3f5ef] cursor-pointer" data-i18n="btnExpandAll">Expand All Details</button>
+            <button type="button" id="btn-toggle-all-hero-details" onclick="toggleAllHeroDetails()" data-tip-i18n="tipExpandAllDetails" class="px-2.5 py-1 rounded-lg bg-[#23281c] hover:bg-[#313827] border border-[#3c4430] text-[11px] font-medium text-[#a8b09b] hover:text-[#f3f5ef] cursor-pointer" data-i18n="btnExpandAll">Expand All Details</button>
           </div>
         </div>
 
@@ -269,7 +307,7 @@
         <div class="hidden lg:grid grid-cols-12 gap-2 px-4 py-1.5 text-[10px] uppercase tracking-wider text-[#a8b09b] font-medium border-b border-[#3c4430]/80">
           <div class="col-span-4" data-i18n="colHero">Hero / Class / Role</div>
           <div class="col-span-1 text-center" data-i18n="colLevel">Level</div>
-          <div class="col-span-3 text-center" data-i18n="colStars">Stars</div>
+          <div class="col-span-3 text-center" data-i18n="colStarsOnly">Stars</div>
           <div class="col-span-2" data-i18n="colCP">Real CP (100% Priority)</div>
           <div class="col-span-2 text-right" data-i18n="colPower">Power</div>
         </div>
@@ -279,7 +317,7 @@
 
       <!-- BOTTOM GUIDED ACTION FOOTER -->
       <div id="heroes-bottom-bar" class="pt-2 flex flex-wrap items-center justify-end gap-2">
-        <button type="button" id="heroes-bottom-next-btn" onclick="goNextFromHeroes()" class="px-4 py-2 rounded-lg bg-[#23281c] hover:bg-[#313827] border border-[#3c4430] text-xs font-medium text-[#f3f5ef] cursor-pointer" data-i18n="btnNextCamps">Next: Camps &amp; Troops →</button>
+        <button type="button" id="heroes-bottom-next-btn" onclick="goNextFromHeroes()" data-tip-i18n="tipNextStep" class="px-4 py-2 rounded-lg bg-[#23281c] hover:bg-[#313827] border border-[#3c4430] text-xs font-medium text-[#f3f5ef] cursor-pointer" data-i18n="btnNextCamps">Next: Camps &amp; Troops →</button>
         <button type="button" onclick="runOptimizationAndSwitch()" class="px-4 py-2 rounded-lg bg-[#7E8C54] hover:bg-[#8E9E60] text-[#11140d] text-xs font-semibold cursor-pointer" data-i18n="btnCalcFormations">Calculate Optimal Formations →</button>
       </div>
     </section>
@@ -356,35 +394,48 @@
               </select>
             </div>
             <div class="col-span-2 sm:col-span-1 flex items-end">
-              <button onclick="addGearFromForm()" class="w-full px-3 py-2 rounded-lg bg-[#7E8C54] text-[#11140d] hover:bg-[#8E9E60] text-xs font-semibold cursor-pointer" data-i18n="btnAdd">+ Add</button>
+              <button onclick="addGearFromForm()" data-tip-i18n="tipAddGear" class="w-full px-3 py-2 rounded-lg bg-[#7E8C54] text-[#11140d] hover:bg-[#8E9E60] text-xs font-semibold cursor-pointer" data-i18n="btnAdd">+ Add</button>
             </div>
           </div>
         </div>
 
         <div class="lg:col-span-4 p-4 rounded-lg bg-[#23281c] border border-[#3c4430] space-y-2">
           <h2 class="text-sm font-semibold text-[#f3f5ef]" data-i18n="quickSetsTitle">Quick-Add 4-Piece Sets</h2>
-          <button onclick="quickAddGearSet('orange', 20, 0, 1)" class="w-full px-3 py-2 rounded-lg bg-[#191d14] hover:bg-[#2a3022] border border-[#3c4430] text-left text-xs flex justify-between cursor-pointer">
+          <button onclick="quickAddGearSet('orange', 20, 0, 1)" data-tip-i18n="tipQuickGearSet" class="w-full px-3 py-2 rounded-lg bg-[#191d14] hover:bg-[#2a3022] border border-[#3c4430] text-left text-xs flex justify-between cursor-pointer">
             <span>+ 4× <span class="text-amber-400 font-medium" data-i18n="rarFull_orange">Orange (D5)</span> Lv.20 (0★+1/6)</span><span class="tabular text-[#a8b09b]">~824K CP</span>
           </button>
-          <button onclick="quickAddGearSet('orange', 50, 1, 0)" class="w-full px-3 py-2 rounded-lg bg-[#191d14] hover:bg-[#2a3022] border border-[#3c4430] text-left text-xs flex justify-between cursor-pointer">
+          <button onclick="quickAddGearSet('orange', 50, 1, 0)" data-tip-i18n="tipQuickGearSet" class="w-full px-3 py-2 rounded-lg bg-[#191d14] hover:bg-[#2a3022] border border-[#3c4430] text-left text-xs flex justify-between cursor-pointer">
             <span>+ 4× <span class="text-amber-400 font-medium" data-i18n="rarFull_orange">Orange (D5)</span> Lv.50 (1★)</span><span class="tabular text-[#a8b09b]">~1.41M CP</span>
           </button>
-          <button onclick="quickAddGearSet('purple', 30, 0, 0)" class="w-full px-3 py-2 rounded-lg bg-[#191d14] hover:bg-[#2a3022] border border-[#3c4430] text-left text-xs flex justify-between cursor-pointer">
+          <button onclick="quickAddGearSet('purple', 30, 0, 0)" data-tip-i18n="tipQuickGearSet" class="w-full px-3 py-2 rounded-lg bg-[#191d14] hover:bg-[#2a3022] border border-[#3c4430] text-left text-xs flex justify-between cursor-pointer">
             <span>+ 4× <span class="text-purple-400 font-medium" data-i18n="rarFull_purple">Purple (D4)</span> Lv.30</span><span class="tabular text-[#a8b09b]">~149K CP</span>
           </button>
         </div>
       </div>
 
       <div class="p-4 rounded-lg bg-[#23281c] border border-[#3c4430] space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="setGearSlotFilter('ALL')" data-gfilter="ALL" class="gfilter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#7E8C54] text-[#11140d] border border-[#7E8C54] cursor-pointer" data-i18n="filterAll">All</button>
-            <button onclick="setGearSlotFilter('gun')" data-gfilter="gun" class="gfilter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#191d14] text-[#a8b09b] border border-[#3c4430] cursor-pointer" data-i18n="slot_gun">Gun</button>
-            <button onclick="setGearSlotFilter('helmet')" data-gfilter="helmet" class="gfilter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#191d14] text-[#a8b09b] border border-[#3c4430] cursor-pointer" data-i18n="slot_helmet">Helmet</button>
-            <button onclick="setGearSlotFilter('armor')" data-gfilter="armor" class="gfilter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#191d14] text-[#a8b09b] border border-[#3c4430] cursor-pointer" data-i18n="slot_armor">Armor</button>
-            <button onclick="setGearSlotFilter('boots')" data-gfilter="boots" class="gfilter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#191d14] text-[#a8b09b] border border-[#3c4430] cursor-pointer" data-i18n="slot_boots">Boots</button>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setGearSlotFilter('ALL')" data-tip-i18n="tipGearSlotFilter" data-gfilter="ALL" class="gfilter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#7E8C54] text-[#11140d] border border-[#7E8C54] cursor-pointer" data-i18n="filterAll">All</button>
+            <button onclick="setGearSlotFilter('gun')" data-tip-i18n="tipGearSlotFilter" data-gfilter="gun" class="gfilter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#191d14] text-[#a8b09b] border border-[#3c4430] cursor-pointer" data-i18n="slot_gun">Gun</button>
+            <button onclick="setGearSlotFilter('helmet')" data-tip-i18n="tipGearSlotFilter" data-gfilter="helmet" class="gfilter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#191d14] text-[#a8b09b] border border-[#3c4430] cursor-pointer" data-i18n="slot_helmet">Helmet</button>
+            <button onclick="setGearSlotFilter('armor')" data-tip-i18n="tipGearSlotFilter" data-gfilter="armor" class="gfilter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#191d14] text-[#a8b09b] border border-[#3c4430] cursor-pointer" data-i18n="slot_armor">Armor</button>
+            <button onclick="setGearSlotFilter('boots')" data-tip-i18n="tipGearSlotFilter" data-gfilter="boots" class="gfilter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#191d14] text-[#a8b09b] border border-[#3c4430] cursor-pointer" data-i18n="slot_boots">Boots</button>
+            <select id="gear-rarity-filter" onchange="setGearRarityFilter(this.value)" data-tip-i18n="tipGearRarityFilter" class="ml-1 px-2.5 py-1 rounded-lg bg-[#191d14] border border-[#3c4430] text-xs text-[#f3f5ef] focus:outline-none focus:border-[#7E8C54] cursor-pointer">
+              <option value="ALL" data-i18n="gearRarityAll">All Rarities</option>
+              <option value="mythic" data-i18n="rar_mythic">Mythic</option>
+              <option value="orange" data-i18n="rar_orange">Orange</option>
+              <option value="purple" data-i18n="rar_purple">Purple</option>
+              <option value="blue" data-i18n="rar_blue">Blue</option>
+            </select>
           </div>
-          <button onclick="clearAllGear()" class="text-xs text-[#a8b09b] hover:text-rose-400 cursor-pointer" data-i18n="clearGear">Clear All Equipment</button>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="btn-sort-gear" onclick="sortGearByPower(true)" data-tip-i18n="tipGearSort" class="px-3 py-1 rounded-lg bg-[#191d14] hover:bg-[#313827] border border-[#3c4430] text-xs font-medium text-[#d7ddd0] transition cursor-pointer flex items-center gap-1.5">
+              <span id="sort-gear-dot" class="hidden w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="sort-gear-label" data-i18n="gearSortBtn">Sort by Power ↓</span>
+            </button>
+            <button onclick="clearAllGear()" data-tip-i18n="tipGearClear" class="text-xs text-[#a8b09b] hover:text-rose-400 cursor-pointer" data-i18n="clearGear">Clear All Equipment</button>
+          </div>
         </div>
         <div id="gear-list-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
       </div>
@@ -437,14 +488,14 @@
         </div>
       </div>
 
-      <!-- COLLAPSIBLE ADVANCED DRAWER: FACTION BUILDINGS + REAL TROOP INVENTORY -->
-      <div class="rounded-lg bg-[#23281c] border border-[#3c4430] overflow-hidden">
-        <button type="button" onclick="toggleTroopsAdvanced()" class="w-full px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-[#2a3022]/60 transition cursor-pointer">
-          <div class="flex items-center gap-2">
-            <span id="troops-adv-chevron" class="text-[10px] font-mono text-[#7E8C54]">▸</span>
+      <!-- COLLAPSIBLE ADVANCED DRAWER: FACTION BUILDINGS + REAL TROOP INVENTORY (PROMINENT) -->
+      <div class="rounded-xl bg-[#23281c] border border-[#7E8C54]/60 shadow-sm overflow-hidden">
+        <button type="button" onclick="toggleTroopsAdvanced()" data-tip-i18n="tipTroopsAdv" class="w-full px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2.5 text-left bg-[#2a3022]/70 hover:bg-[#313827] transition cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-md bg-[#7E8C54]/20 border border-[#7E8C54] text-[#dce4c7] flex items-center justify-center text-[11px] font-mono shrink-0" id="troops-adv-chevron">▸</span>
             <span class="text-xs sm:text-sm font-semibold text-[#f3f5ef]" data-i18n="troopsAdvTitle">Advanced: Faction Buildings &amp; Exact Troop Counts</span>
           </div>
-          <span id="troops-adv-summary" class="tabular text-[11px] font-mono px-2.5 py-0.5 rounded bg-[#191d14] border border-[#3c4430] text-[#a8b09b]">Buildings 15/15/10 • Troops: OFF</span>
+          <span id="troops-adv-summary" class="tabular text-[11px] font-mono px-2.5 py-1 rounded-lg bg-[#191d14] border border-[#7E8C54]/50 text-[#dce4c7]">Buildings 15/15/10 • Troops: OFF</span>
         </button>
 
         <div id="troops-adv-body" class="hidden p-4 sm:p-5 border-t border-[#3c4430] space-y-5">
@@ -484,11 +535,11 @@
                 <p class="text-xs text-[#a8b09b] mt-0.5 thai-safe" data-i18n="troopInvDesc">Toggle off if you do not want to track troop counts; formations will assume full unlocked camp tier.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#191d14] border border-[#3c4430] text-xs font-medium text-[#f3f5ef] cursor-pointer select-none">
+                <label data-tip-i18n="tipIncludeTroops" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#191d14] border border-[#3c4430] text-xs font-medium text-[#f3f5ef] cursor-pointer select-none">
                   <input id="toggle-troop-counts" type="checkbox" onchange="toggleIncludeTroopCounts(this.checked)" class="accent-emerald-400 w-3.5 h-3.5 cursor-pointer">
                   <span data-i18n="includeTroopCounts">Include Troop Counts</span>
                 </label>
-                <button onclick="quickFillTroops()" class="px-2.5 py-1.5 rounded-lg bg-[#191d14] hover:bg-[#313827] border border-[#3c4430] text-xs text-[#f3f5ef] cursor-pointer" data-i18n="btnQuickFill">+ Quick Fill</button>
+                <button onclick="quickFillTroops()" data-tip-i18n="tipQuickFillTroops" class="px-2.5 py-1.5 rounded-lg bg-[#191d14] hover:bg-[#313827] border border-[#3c4430] text-xs text-[#f3f5ef] cursor-pointer" data-i18n="btnQuickFill">+ Quick Fill</button>
                 <button onclick="clearAllTroops()" class="px-2.5 py-1.5 rounded-lg bg-[#191d14] hover:bg-rose-950/50 border border-[#3c4430] text-xs text-[#a8b09b] hover:text-rose-300 cursor-pointer" data-i18n="btnClear">Clear</button>
               </div>
             </div>
@@ -513,29 +564,29 @@
         <div>
           <label class="block text-[11px] text-[#a8b09b] mb-1" data-i18n="optFormations">Formations</label>
           <div class="grid grid-cols-4 gap-1.5">
-            <button onclick="setOptSetting('formationCount', 1)" data-opt-fc="1" class="opt-fc-btn py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[#191d14] text-[#a8b09b] border-[#3c4430]">1×</button>
-            <button onclick="setOptSetting('formationCount', 2)" data-opt-fc="2" class="opt-fc-btn py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[#191d14] text-[#a8b09b] border-[#3c4430]">2×</button>
-            <button onclick="setOptSetting('formationCount', 3)" data-opt-fc="3" class="opt-fc-btn py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[#7E8C54] text-[#11140d] border-[#7E8C54]">3×</button>
-            <button onclick="setOptSetting('formationCount', 4)" data-opt-fc="4" title="4 Formations (Premium Pass)" class="opt-fc-btn py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[#191d14] text-[#a8b09b] border-[#3c4430]">4×</button>
+            <button onclick="setOptSetting('formationCount', 1)" data-tip-i18n="tipOptCount" data-opt-fc="1" class="opt-fc-btn py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[#191d14] text-[#a8b09b] border-[#3c4430]">1×</button>
+            <button onclick="setOptSetting('formationCount', 2)" data-tip-i18n="tipOptCount" data-opt-fc="2" class="opt-fc-btn py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[#191d14] text-[#a8b09b] border-[#3c4430]">2×</button>
+            <button onclick="setOptSetting('formationCount', 3)" data-tip-i18n="tipOptCount" data-opt-fc="3" class="opt-fc-btn py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[#7E8C54] text-[#11140d] border-[#7E8C54]">3×</button>
+            <button onclick="setOptSetting('formationCount', 4)" data-opt-fc="4" data-tip-i18n="tipOptCount" class="opt-fc-btn py-1.5 rounded-lg text-xs font-semibold border cursor-pointer bg-[#191d14] text-[#a8b09b] border-[#3c4430]">4×</button>
           </div>
         </div>
         <div>
           <label class="block text-[11px] text-[#a8b09b] mb-1" data-i18n="optGoal">Optimization Mode</label>
-          <select id="opt-goal" onchange="setOptSetting('goal', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#191d14] border border-emerald-500/50 text-xs font-medium text-[#f3f5ef]">
+          <select id="opt-goal" onchange="setOptSetting('goal', this.value)" data-tip-i18n="tipOptGoal" class="w-full px-2.5 py-1.5 rounded-lg bg-[#191d14] border border-emerald-500/50 text-xs font-medium text-[#f3f5ef]">
             <option value="cp" data-i18n="optGoalCP">Max Power (CP — Real CP Priority)</option>
             <option value="combat" data-i18n="optGoalCombat">Balanced Combat (Front/Back Roles)</option>
           </select>
         </div>
         <div>
           <label class="block text-[11px] text-[#a8b09b] mb-1" data-i18n="optStrategy">Strategy</label>
-          <select id="opt-strategy" onchange="setOptSetting('strategy', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#191d14] border border-[#3c4430] text-xs text-[#f3f5ef]">
+          <select id="opt-strategy" onchange="setOptSetting('strategy', this.value)" data-tip-i18n="tipOptStrategy" class="w-full px-2.5 py-1.5 rounded-lg bg-[#191d14] border border-[#3c4430] text-xs text-[#f3f5ef]">
             <option value="max_f1" data-i18n="optStratMaxF1">Maximize Formation 1 (Recommended)</option>
             <option value="balanced" data-i18n="optStratBal">Balanced Formation 1 &amp; 2</option>
           </select>
         </div>
         <div>
           <label class="block text-[11px] text-[#a8b09b] mb-1" data-i18n="optPvP">PvP Counter Mode</label>
-          <select id="opt-pvp" onchange="setOptSetting('pvpMode', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[#191d14] border border-[#3c4430] text-xs text-[#f3f5ef]">
+          <select id="opt-pvp" onchange="setOptSetting('pvpMode', this.value)" data-tip-i18n="tipOptPvP" class="w-full px-2.5 py-1.5 rounded-lg bg-[#191d14] border border-[#3c4430] text-xs text-[#f3f5ef]">
             <option value="universal" data-i18n="optPvPUniv">Universal (No Counter)</option>
             <option value="vs_br" data-i18n="optPvPVsBR">vs Blood Rose (Prioritize WoD)</option>
             <option value="vs_wod" data-i18n="optPvPVsWOD">vs Wings of Dawn (Prioritize GoO)</option>
@@ -556,15 +607,33 @@
       <div id="results-content" class="space-y-5 hidden">
         <div id="results-summary-bar" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
-        <!-- SUB-TABS: FORMATIONS vs AUDIT & COUNTER GUIDE -->
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#3c4430] pb-2">
-          <div class="inline-flex rounded-lg bg-[#191d14] border border-[#3c4430] p-0.5">
-            <button type="button" onclick="setResultsSubTab('formations')" data-rsub="formations" class="rsub-btn px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#7E8C54] text-[#11140d] cursor-pointer" data-i18n="resSubFormations">Formations</button>
-            <button type="button" onclick="setResultsSubTab('audit')" data-rsub="audit" class="rsub-btn px-3.5 py-1.5 rounded-md text-xs font-medium text-[#a8b09b] hover:text-[#f3f5ef] cursor-pointer flex items-center gap-1.5">
-              <span data-i18n="resSubAudit">Audit &amp; Counter Guide</span>
-              <span id="rsub-audit-count" class="tabular text-[10px] px-1.5 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-emerald-300">0</span>
-            </button>
-          </div>
+        <!-- PROMINENT FULL-WIDTH 2-CARD VIEW SWITCHER: FORMATIONS vs PROGRESSION & AUDIT GUIDE -->
+        <div id="results-sub-switcher" class="z-30 py-2 -mx-2 px-2 bg-[#191d14]/95 backdrop-blur rounded-b-xl grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" onclick="setResultsSubTab('formations')" data-rsub="formations" data-tip-i18n="tipResFormations" class="rsub-btn group p-3.5 rounded-xl border text-left transition cursor-pointer flex items-center justify-between gap-3 bg-[#7E8C54] border-[#8E9E60] text-[#11140d] shadow-md">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="rsub-icon w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-[#11140d]/15 text-[#11140d]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"></path></svg>
+              </span>
+              <div class="min-w-0">
+                <div class="rsub-title text-sm font-bold leading-tight truncate" data-i18n="resSubFormations">Optimal Formations</div>
+                <div class="rsub-sub text-[11px] leading-snug truncate mt-0.5 thai-safe text-[#191d14]/85" data-i18n="resSubFormationsSub">Best squads, gear placement &amp; troop allocation</div>
+              </div>
+            </div>
+            <span id="rsub-formations-count" class="rsub-badge tabular text-xs font-bold px-2.5 py-1 rounded-lg border shrink-0 bg-[#11140d]/15 border-[#11140d]/25 text-[#11140d]">3×</span>
+          </button>
+
+          <button type="button" onclick="setResultsSubTab('audit')" data-rsub="audit" data-tip-i18n="tipResAudit" class="rsub-btn group p-3.5 rounded-xl border text-left transition cursor-pointer flex items-center justify-between gap-3 bg-[#1f2619] border-emerald-500/55 hover:border-emerald-400 hover:bg-[#27311f] text-[#f3f5ef] shadow-md">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="rsub-icon w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+              </span>
+              <div class="min-w-0">
+                <div class="rsub-title text-sm font-bold leading-tight truncate" data-i18n="resSubAudit">Progression &amp; Audit Guide</div>
+                <div class="rsub-sub text-[11px] leading-snug truncate mt-0.5 thai-safe text-[#a8b09b]" data-i18n="resSubAuditSub">Highest-ROI next upgrades, mistake audit &amp; PvP counters</div>
+              </div>
+            </div>
+            <span id="rsub-audit-count" class="rsub-badge tabular text-xs font-bold px-2.5 py-1 rounded-lg border shrink-0 bg-emerald-950/80 border-emerald-400/60 text-emerald-300">0 Tips</span>
+          </button>
         </div>
 
         <!-- SUB-PANEL 1: FORMATIONS -->
@@ -668,14 +737,14 @@
           </div>
         </div>
 
-        <!-- Collapsible Row: A/B-Class Fragments & Purple/Blue Books -->
-        <div class="rounded-lg bg-[#191d14] border border-[#3c4430]/80 overflow-hidden">
-          <button type="button" onclick="toggleFragABInventory()" class="w-full px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-[#22271b] transition cursor-pointer">
-            <div class="flex items-center gap-2 text-xs font-medium text-[#d7ddd0]">
-              <span id="frag-ab-chevron" class="text-[10px] font-mono text-[#7E8C54]">▸</span>
+        <!-- Collapsible Row: A/B-Class Fragments & Purple/Blue Books (PROMINENT) -->
+        <div class="rounded-xl bg-[#191d14] border border-purple-400/40 overflow-hidden">
+          <button type="button" onclick="toggleFragABInventory()" data-tip-i18n="tipFragAB" class="w-full px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-[#242a1d] transition cursor-pointer">
+            <div class="flex items-center gap-2 text-xs font-semibold text-[#f3f5ef]">
+              <span id="frag-ab-chevron" class="w-5 h-5 rounded bg-purple-500/15 border border-purple-400/50 text-purple-300 flex items-center justify-center text-[10px] font-mono">▸</span>
               <span data-i18n="fragMoreABToggle">A / B-Class Fragments &amp; Purple / Blue Skill Books</span>
             </div>
-            <span id="frag-ab-summary" class="tabular text-[10px] font-mono text-[#a8b09b]">A-Frags: 0 • B-Frags: 0 • Purple: 0 • Blue: 0</span>
+            <span id="frag-ab-summary" class="tabular text-[10px] font-mono px-2 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-[#d7ddd0]">A-Frags: 0 • B-Frags: 0 • Purple: 0 • Blue: 0</span>
           </button>
           <div id="frag-ab-body" class="hidden p-3 border-t border-[#3c4430]/80 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             <div class="p-2.5 rounded-lg bg-[#23281c] border border-[#3c4430] border-t-2 border-t-purple-400">
@@ -698,13 +767,37 @@
         </div>
       </div>
 
-      <!-- 2. CLEAN 3-SECTION SUB-TABS FOR UPGRADES -->
-      <div class="flex flex-wrap items-center gap-2 border-b border-[#3c4430] pb-2">
-        <div class="inline-flex flex-wrap rounded-lg bg-[#191d14] border border-[#3c4430] p-0.5">
-          <button type="button" onclick="setUpgradesSubTab('plan')" data-usub="plan" class="usub-btn px-3.5 py-1.5 rounded-md text-xs font-semibold bg-[#7E8C54] text-[#11140d] cursor-pointer" data-i18n="upSubPlan">Recommended Plan</button>
-          <button type="button" onclick="setUpgradesSubTab('chart')" data-usub="chart" class="usub-btn px-3.5 py-1.5 rounded-md text-xs font-medium text-[#a8b09b] hover:text-[#f3f5ef] cursor-pointer" data-i18n="upSubChart">Power Chart &amp; Buffs</button>
-          <button type="button" onclick="setUpgradesSubTab('table')" data-usub="table" class="usub-btn px-3.5 py-1.5 rounded-md text-xs font-medium text-[#a8b09b] hover:text-[#f3f5ef] cursor-pointer" data-i18n="upSubTable">All Heroes Table &amp; Rules</button>
-        </div>
+      <!-- 2. PROMINENT FULL-WIDTH 3-CARD VIEW SWITCHER FOR UPGRADES -->
+      <div id="upgrades-sub-switcher" class="z-30 py-2 -mx-2 px-2 bg-[#191d14]/95 backdrop-blur rounded-b-xl grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <button type="button" onclick="setUpgradesSubTab('plan')" data-usub="plan" data-tip-i18n="tipUpPlan" class="usub-btn p-3 rounded-xl border text-left transition cursor-pointer flex items-center gap-3 bg-[#7E8C54] border-[#8E9E60] text-[#11140d] shadow-sm">
+          <span class="usub-icon w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#11140d]/15 text-[#11140d]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </span>
+          <div class="min-w-0">
+            <div class="usub-title text-xs sm:text-sm font-bold leading-tight truncate" data-i18n="upSubPlan">Recommended Plan</div>
+            <div class="usub-sub text-[11px] leading-snug truncate mt-0.5 thai-safe text-[#191d14]/85" data-i18n="upSubPlanSub">Choice boxes, universal shards &amp; skill book priorities</div>
+          </div>
+        </button>
+
+        <button type="button" onclick="setUpgradesSubTab('chart')" data-usub="chart" data-tip-i18n="tipUpChart" class="usub-btn p-3 rounded-xl border text-left transition cursor-pointer flex items-center gap-3 bg-[#23281c] border-[#3c4430] hover:border-[#7E8C54]/70 hover:bg-[#2a3022] text-[#f3f5ef]">
+          <span class="usub-icon w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#191d14] border border-[#3c4430] text-[#7E8C54]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+          </span>
+          <div class="min-w-0">
+            <div class="usub-title text-xs sm:text-sm font-bold leading-tight truncate" data-i18n="upSubChart">Power Chart &amp; Buffs</div>
+            <div class="usub-sub text-[11px] leading-snug truncate mt-0.5 thai-safe text-[#a8b09b]" data-i18n="upSubChartSub">Visual % CP growth simulator &amp; global account buffs</div>
+          </div>
+        </button>
+
+        <button type="button" onclick="setUpgradesSubTab('table')" data-usub="table" data-tip-i18n="tipUpTable" class="usub-btn p-3 rounded-xl border text-left transition cursor-pointer flex items-center gap-3 bg-[#23281c] border-[#3c4430] hover:border-[#7E8C54]/70 hover:bg-[#2a3022] text-[#f3f5ef]">
+          <span class="usub-icon w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#191d14] border border-[#3c4430] text-[#7E8C54]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+          </span>
+          <div class="min-w-0">
+            <div class="usub-title text-xs sm:text-sm font-bold leading-tight truncate" data-i18n="upSubTable">All Heroes Table &amp; Rules</div>
+            <div class="usub-sub text-[11px] leading-snug truncate mt-0.5 thai-safe text-[#a8b09b]" data-i18n="upSubTableSub">Full S / A / B hero shard table &amp; strategy playbook</div>
+          </div>
+        </button>
       </div>
 
       <!-- SUB-PANEL 1: RECOMMENDED PLAN (SKILLS ADVISOR + BOXES/UNIV RECOMMENDATIONS) -->
@@ -743,8 +836,8 @@
               <p class="text-xs text-[#a8b09b] mt-0.5 thai-safe" data-i18n="fragChartSub">Compare how much each upgrade boosts your Formation CP (%) right now vs. at full 4★ / 5★ milestone.</p>
             </div>
             <div class="inline-flex rounded-lg bg-[#191d14] border border-[#3c4430] p-0.5 self-start sm:self-auto shrink-0">
-              <button type="button" onclick="setFragmentChartMode('now')" data-fcmode="now" class="fcmode-btn px-3 py-1 rounded-md text-xs font-medium bg-[#7E8C54] text-[#11140d] cursor-pointer" data-i18n="fragChartNow">With Current Frags</button>
-              <button type="button" onclick="setFragmentChartMode('milestone')" data-fcmode="milestone" class="fcmode-btn px-3 py-1 rounded-md text-xs font-medium text-[#a8b09b] hover:text-[#f3f5ef] cursor-pointer" data-i18n="fragChartMilestone">Full 4★ / 5★ Target</button>
+              <button type="button" onclick="setFragmentChartMode('now')" data-fcmode="now" data-tip-i18n="tipChartNow" class="fcmode-btn px-3 py-1 rounded-md text-xs font-medium bg-[#7E8C54] text-[#11140d] cursor-pointer" data-i18n="fragChartNow">With Current Frags</button>
+              <button type="button" onclick="setFragmentChartMode('milestone')" data-fcmode="milestone" data-tip-i18n="tipChartMilestone" class="fcmode-btn px-3 py-1 rounded-md text-xs font-medium text-[#a8b09b] hover:text-[#f3f5ef] cursor-pointer" data-i18n="fragChartMilestone">Full 4★ / 5★ Target</button>
             </div>
           </div>
           <div id="fragment-visual-chart" class="space-y-2.5"></div>
@@ -1034,6 +1127,9 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
   <!-- TOAST CONTAINER -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+  <!-- FLOATING 0.5s HOVER TOOLTIP -->
+  <div id="app-tooltip" role="tooltip" aria-hidden="true"></div>
+
   <script>
     // =========================================================================
     // 1. EMBEDDED ADMIN CONFIG, I18N DICTIONARY & STATIC METADATA
@@ -1183,7 +1279,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "phCPBasic": "e.g. 2.88M (w/ armor)",
     "skillLevelsHdr": "Skill Levels (S1–S3: 1–30):",
     "s4AutoMax": "MAX (4★+ Auto)",
-    "s4Locked": "🔒 Locked (4★)",
+    "s4Locked": "🔒 Locked (4★ Lv.50)",
     "htag_s4_BR": "S4 DPS • +10% vs Rider / -10% vs Shooter",
     "htag_s4_WOD": "S4 DPS • +10% vs Assaulter / -10% vs Rider",
     "htag_s4_GOO": "S4 DPS • +10% vs Shooter / -10% vs Assaulter",
@@ -1616,29 +1712,29 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "s3_s1cap_sb3": "+10% DEF, -5% Cost",
     "s3_s1cap_sb4": "+10% ATK/DEF, -5% Cost",
     "s3_s1cap_sb5": "+10% All ATK/DEF, -5% Cost",
-    "s3_s1glob": "{fac} ATK +{val}%",
+    "s3_s1glob": "{troop} DEF +{def}% • ATK +{atk}%",
     "s3_s2tank": "{fac} HP +{hp}% & DMG +{dmg}%",
     "s3_s3dps": "Troop Cap +{cap} & Self ATK/DEF +{stat}%",
     "s3_s4dps": "Self Skill DMG +{val}%",
-    "s3_sophia": "Build Speed +{spd}% • Free {min}m{cost}",
+    "s3_sophia": "Build Spd +{spd}% • Free {min}m{cost}",
     "s3_sophia_c4": " • -5% RSS",
-    "s3_sophia_c5": " • -10% RSS",
-    "s3_amelia": "Research Speed +{spd}% • Free {min}m{cost}",
+    "s3_sophia_c5": " • -15% RSS",
+    "s3_amelia": "Research Spd +{spd}% • Free {min}m{cost}",
     "s3_amelia_c": " • -{pct}% RSS",
-    "s3_katrina": "Fuel +100/d • Idle EXP +{exp}%{rec}",
+    "s3_katrina": "{fuel}Idle EXP +{exp}%{rec}",
     "s3_katrina_r": " • +10% Fuel Rec",
-    "s3_laura": "Radar +5/d • Radar EXP +{exp}%",
-    "s3_mia": "Mod Blueprints +{bp}/d • Veh EXP +{exp}%",
+    "s3_laura": "Radar +{radar}/d • Radar EXP +{exp}%{chest}",
+    "s3_mia": "Mod BP +{bp}/d • Veh EXP +{exp}%{veh}",
     "s3_chinatsu": "Alliance Duel Pts +{val}%",
-    "s3_maria": "Unit Training Speed +{val}% • -Train Cost",
-    "s3_vivian": "Monster DMG +{val}% • -Fuel Cost",
-    "s3_christina": "City Siege Time -{sec}s • -Fuel",
-    "s3_aDef": "Self/Squad DEF +{val}",
-    "s3_aAtk": "Self/Squad ATK +{val}",
+    "s3_maria": "Unit Training Spd +{val}%{cost}",
+    "s3_vivian": "Creep DMG +{val}%{fuel}",
+    "s3_christina": "Siege Time -{sec}s{fuel}",
+    "s3_aDef": "Self DEF +{val}",
+    "s3_aAtk": "Self ATK +{val}",
     "s3_bTrain": "Unit Training Speed +{val}%",
-    "s3_bWood": "Wood Speed +{spd}% / Yield +{yld}%{star}",
-    "s3_bFood": "Food Speed +{spd}% / Yield +{yld}%{star}",
-    "s3_bElec": "Electricity Speed +{spd}% / Yield +{yld}%{star}",
+    "s3_bWood": "Wood Spd +{spd}% • Yld +{yld}%{star}",
+    "s3_bFood": "Food Spd +{spd}% • Yld +{yld}%{star}",
+    "s3_bElec": "Electricity Spd +{spd}% • Yld +{yld}%{star}",
     "afSkills": "Skills & Econ",
     "econStripTitle": "Active Account Global Buffs (From Owned Heroes' S3 Skills & Stars)",
     "econTrain": "Unit Training",
@@ -1650,7 +1746,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "synS2S3": "{name} S3 (Lv.{lv}): +{hp}% {fac} HP & +{dmg}% DMG",
     "synS3S3": "{name} S3 (Lv.{lv}): +{cap} Cap & +{stat}% Self ATK/DEF",
     "synS4S3": "{name} S3 (Lv.{lv}): +{val}% Self Skill DMG",
-    "synS1GlobS3": "{name} S3 (Lv.{lv}): +{val}% {fac} ATK",
+    "synS1GlobS3": "{name} S3 (Lv.{lv}): +{def}% {troop} DEF & +{atk}% ATK",
     "atagSkillRoi": "SKILL ROI",
     "atagTrainSkill": "TRAINING",
     "atagGatherSkill": "GATHERING",
@@ -1686,8 +1782,8 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "bookPurpleLabel": "Purple Skill Books (A-Class)",
     "bookBlueLabel": "Blue Skill Books (B-Class)",
     "bookCostHint": "Lv.1→20: 4,900 • Lv.20→30: 5,000 • Total: 9,900",
-    "s3_bGathStar4": " (+20% All Yield)",
-    "s3_bGathStar5": " (+20% All Yield, +15% All Speed)",
+    "s3_bGathStar4": " • +20% All Yield",
+    "s3_bGathStar5": " • +20% All Yield, +15% All Spd",
     "econCampTrain": "Camp Train (BR/WoD/GoO)",
     "econWood": "Wood (Spd / Yld)",
     "econFood": "Food (Spd / Yld)",
@@ -1773,8 +1869,8 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "btnCalcFormations": "Calculate Optimal Formations →",
     "troopsAdvTitle": "Advanced: Faction Buildings & Exact Troop Counts",
     "troopsAdvSummary": "Buildings {b} • Troops: {t}",
-    "resSubFormations": "Formations",
-    "resSubAudit": "Audit & Counter Guide",
+    "resSubFormations": "Optimal Formations",
+    "resSubAudit": "Progression & Audit Guide",
     "btnCompareAlts": "Compare Top {n} Alternatives",
     "btnHideAlts": "Hide Alternatives",
     "btnViewAudit": "View Upgrade Audit & ROI Tips ({n}) →",
@@ -1794,7 +1890,91 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "btnExportSub": "Download your heroes, gear & troops as a .json file",
     "btnImportTitle": "Load Backup (Import JSON)",
     "btnImportSub": "Upload a saved .json file to restore everything instantly",
-    "btnSaveShort": "Save JSON"
+    "btnSaveShort": "Save JSON",
+    "colStarsOnly": "Stars",
+    "gearSortBtn": "Sort by Power ↓",
+    "gearResortBtn": "Re-sort by Power ↓",
+    "gearRarityAll": "All Rarities",
+    "gearEditedBadge": "EDITED",
+    "gearNewBadge": "NEW",
+    "toastGearSorted": "Equipment sorted by power.",
+    "armorModeLbl": "Armor Mode:",
+    "armorModeBasicShort": "With Armor (Fast)",
+    "armorModeAdvShort": "Strip Armor (Tab 2)",
+    "gearModeBasicOneLiner": "Basic Mode — Keep armor ON in-game & enter Hero CP as shown. Switch to Strip Armor to optimize equipment.",
+    "resSubFormationsSub": "Best squads, gear placement & troop allocation",
+    "resSubAuditSub": "Highest-ROI next upgrades, mistake audit & PvP counters",
+    "rsubSquadsBadge": "{n}× Squads",
+    "upSubPlanSub": "Choice boxes, universal shards & skill book priorities",
+    "upSubChartSub": "Visual % CP growth simulator & global account buffs",
+    "upSubTableSub": "Full S / A / B hero shard table & strategy playbook",
+    "tipLang": "Switch interface language (EN / TH / JA / MS / ZH).",
+    "tipGuide": "Open quick guide: Estimation Notice, JSON backup instructions, and Basic vs Advanced Armor mode.",
+    "tipSaveLoad": "Export your account to a .json backup file, import a saved backup, or load a sample demo account.",
+    "tipReset": "Clear all entered heroes, equipment, and troop data in this browser (hero portraits are kept).",
+    "tipAdmin": "Alliance Admin controls (PIN protected): announcement banner, formula tuning, and hero portraits.",
+    "tipCalculate": "Calculate your strongest formations, gear placement, and highest-ROI upgrade audit now.",
+    "tipTabHeroes": "Step 1: Pick the heroes you own and enter their Level, Stars, Real CP & Skills.",
+    "tipTabGear": "Advanced Step: Enter all your stripped weapons & armor so the optimizer distributes them optimally.",
+    "tipTabTroops": "Set Military Center, Troop Camp levels, Faction Buildings & optional exact T6–T10 troop counts.",
+    "tipTabResults": "View your optimal squads, gear assignments, alternative comparisons & upgrade audit.",
+    "tipTabUpgrades": "Plan Hero Fragments, S1/S2 Choice Boxes & Skill Books for maximum combat and economy ROI.",
+    "tipNavArmorMode": "Toggle Strip Armor mode: OFF uses Hero CP with current armor equipped; ON unlocks the Equipment tab for exact gear redistribution.",
+    "tipImportJson": "Upload a previously saved .json backup file to instantly restore all heroes, gear & troops.",
+    "tipSaveJson": "Download your current heroes, gear & troops as a .json backup file for safekeeping or another device.",
+    "tipLoadSample": "Load a ready-made sample account with heroes, gear & troops to test the optimizer immediately.",
+    "tipNextStep": "Continue to the next setup step.",
+    "tipArmorBasic": "Fast mode: keep current armor equipped in-game and enter each hero's displayed Real CP.",
+    "tipArmorAdv": "Most accurate: unequip all armor in-game, enter naked Real CP, then add all pieces in Tab 2 (Equipment).",
+    "tipPickHeroes": "Click to open or close the portrait grid — tap any hero portrait to add or remove them from your roster.",
+    "tipFilterFaction": "Filter both the hero picker and your roster list by faction.",
+    "tipAddCustomHero": "Add a newly released or future hero that is not yet in the default list.",
+    "tipExpandAllDetails": "Open or close Sub-nodes (+/5), Exclusive Weapon, and Skills (S1–S4) for all owned heroes at once.",
+    "tipHeroLevel": "Hero level (1–175). Increases troop capacity and estimated hero power.",
+    "tipHeroStars": "Set hero star level (0★–5★). Higher stars boost troop capacity, unlock skill caps (4★=Lv.20 + S4 MAX, 5★=Lv.30) and synergies.",
+    "tipHeroCP": "Enter exact in-game Hero CP for 100% precision. Overrides formula estimates when ranking formations.",
+    "tipHeroDetails": "Open or hide Sub-nodes (+/5), Exclusive Weapon stars, Skills (S1–S4), and Remove button.",
+    "tipHeroMaxSkills": "Set S1, S2 & S3 to this hero's current star skill cap in one click.",
+    "tipHeroRemove": "Remove this hero from your owned roster (you can add them back anytime in Pick / Add Heroes).",
+    "tipAddGear": "Add this piece (or full 4-piece set) to the top of your equipment list.",
+    "tipQuickGearSet": "Instantly add a full 4-piece set (Gun, Helmet, Armor, Boots) with these stats.",
+    "tipGearSlotFilter": "Filter your equipment inventory by slot.",
+    "tipGearRarityFilter": "Filter your equipment inventory by rarity color.",
+    "tipGearSort": "Sort equipment from strongest to weakest CP. Cards stay frozen while editing so they never jump around.",
+    "tipGearClear": "Remove all equipment pieces from your inventory.",
+    "tipGearRarityEdit": "Change this piece's rarity directly without deleting and re-adding it.",
+    "tipGearDup": "Duplicate this exact equipment piece right next to the original.",
+    "tipGearDel": "Delete this equipment piece.",
+    "tipTroopsAdv": "Click to configure Faction Buildings (Lv.27–29 capacity spike) and optional exact T6–T10 troop counts.",
+    "tipIncludeTroops": "When ON, formations use your exact T6–T10 troop counts and detect shortages/backfill. When OFF, assumes full unlocked camp tier.",
+    "tipQuickFillTroops": "Fill sample T7–T8 troop numbers to test troop allocation.",
+    "tipOptCount": "Choose how many formations to optimize at once (4× requires Premium Pass).",
+    "tipOptGoal": "Max Power (CP) maximizes raw CP; Balanced Combat enforces 2 Frontline DEF tanks + 3 Backline DPS/SUP.",
+    "tipOptStrategy": "Maximize F1 stacks your strongest heroes & gear into Formation 1; Balanced splits power across F1 & F2.",
+    "tipOptPvP": "Prioritize counter-faction bonuses (WoD > BR > GoO > WoD) against a specific enemy faction.",
+    "tipResFormations": "View your optimal hero squads, Front/Back positioning, gear assignments, and troop allocation.",
+    "tipResAudit": "Open your personalized Upgrade & Progression Guide: highest-ROI next upgrades, mistake warnings, and Faction Counter Triangle.",
+    "tipCompareAlts": "Expand to compare alternative squad builds side by side using the same available heroes, gear & troops.",
+    "tipFragAB": "Click to enter Purple A / Blue B universal fragments and Purple / Blue skill books (for Training & Gathering boosts).",
+    "tipUpPlan": "Best Choice Box, Universal Fragment & Skill Book spending plan tailored to your formations.",
+    "tipUpChart": "Visual % Formation CP growth comparison chart and live global account economy buffs.",
+    "tipUpTable": "Enter partial 'On Hero' shards across all S / A / B heroes and read practical progression rules.",
+    "tipChartNow": "Show Formation CP growth achievable right now with your entered fragments.",
+    "tipChartMilestone": "Compare full 4★ / 5★ milestone impact across heroes to plan long-term savings.",
+    "s3_aCombatUnverified": "Combat Passive (Lv.{lv} — awaiting screenshot data)",
+    "s3EstBadge": "~Est.",
+    "tipS3Est": "Estimated formula — not yet verified 1:1 against in-game screenshots.",
+    "htag_maria": "HoH Cap • Train • 4★ +5% Cap",
+    "s3_katrina_f": "Fuel +100/d • ",
+    "s3_laura_c": " • +10 Chests/d",
+    "s3_mia_v": " • +200% Veh Skill DMG",
+    "s3_maria_c2": " • -2% Train RSS",
+    "s3_maria_c5": " • -5% Train RSS",
+    "s3_vivian_f2": " • Fuel -2",
+    "s3_vivian_f3": " • Fuel -2 (Boomer -4)",
+    "s3_christina_f1": " • Fuel -2",
+    "s3_christina_f3": " • Fuel -4",
+    "s3_vivian_f1": " • Fuel -1"
   },
   "th": {
     "appTitle": "1T1S — Last Z: โปรแกรมจัดทัพและคำนวณพลัง",
@@ -1890,7 +2070,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "phCPBasic": "เช่น 2.88M (รวมเกราะ)",
     "skillLevelsHdr": "เลเวลสกิล (S1–S3: 1–30):",
     "s4AutoMax": "MAX (4★+ อัตโนมัติ)",
-    "s4Locked": "🔒 ล็อก (ต้อง 4★)",
+    "s4Locked": "🔒 ล็อก (4★ Lv.50)",
     "htag_s4_BR": "S4 DPS • +10% ชนะทหารม้า / -10% ต้านพลแม่นปืน",
     "htag_s4_WOD": "S4 DPS • +10% ชนะจู่โจม / -10% ต้านทหารม้า",
     "htag_s4_GOO": "S4 DPS • +10% ชนะพลแม่นปืน / -10% ต้านจู่โจม",
@@ -2323,29 +2503,29 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "s3_s1cap_sb3": "+10% DEF, ลดค่าฝึก -5%",
     "s3_s1cap_sb4": "+10% ATK/DEF, ลดค่าฝึก -5%",
     "s3_s1cap_sb5": "+10% ทุกหน่วย ATK/DEF, ลด -5%",
-    "s3_s1glob": "ATK ฝ่าย {fac} +{val}%",
+    "s3_s1glob": "DEF {troop} +{def}% • ATK +{atk}%",
     "s3_s2tank": "HP {fac} +{hp}% & ดาเมจ +{dmg}%",
     "s3_s3dps": "ความจุ +{cap} & ตัวเอง ATK/DEF +{stat}%",
     "s3_s4dps": "ดาเมจสกิลตัวเอง +{val}%",
     "s3_sophia": "สร้างเร็ว +{spd}% • ฟรี {min}น.{cost}",
     "s3_sophia_c4": " • ลดทรัพยากร -5%",
-    "s3_sophia_c5": " • ลดทรัพยากร -10%",
+    "s3_sophia_c5": " • ลดทรัพยากร -15%",
     "s3_amelia": "วิจัยเร็ว +{spd}% • ฟรี {min}น.{cost}",
     "s3_amelia_c": " • ลดทรัพยากร -{pct}%",
-    "s3_katrina": "น้ำมัน +100/วัน • Idle EXP +{exp}%{rec}",
+    "s3_katrina": "{fuel}Idle EXP +{exp}%{rec}",
     "s3_katrina_r": " • ฟื้นน้ำมัน +10%",
-    "s3_laura": "เรดาร์ +5/วัน • EXP เรดาร์ +{exp}%",
-    "s3_mia": "แบบแปลนรถ +{bp}/วัน • EXP รถ +{exp}%",
+    "s3_laura": "เรดาร์ +{radar}/วัน • EXP เรดาร์ +{exp}%{chest}",
+    "s3_mia": "แบบแปลนรถ +{bp}/วัน • EXP รถ +{exp}%{veh}",
     "s3_chinatsu": "แต้มศึกพันธมิตร +{val}%",
-    "s3_maria": "ฝึกทหารเร็ว +{val}% • ลดค่าฝึก",
-    "s3_vivian": "ดาเมจมอนสเตอร์ +{val}% • ลดค่าน้ำมัน",
-    "s3_christina": "เวลาตีเมือง -{sec}วิ • ลดค่าน้ำมัน",
-    "s3_aDef": "DEF ตัวเอง/ทีม +{val}",
-    "s3_aAtk": "ATK ตัวเอง/ทีม +{val}",
+    "s3_maria": "ฝึกทหารเร็ว +{val}%{cost}",
+    "s3_vivian": "ดาเมจมอนสเตอร์ +{val}%{fuel}",
+    "s3_christina": "เวลาตีเมือง -{sec}วิ{fuel}",
+    "s3_aDef": "DEF ตัวเอง +{val}",
+    "s3_aAtk": "ATK ตัวเอง +{val}",
     "s3_bTrain": "ความเร็วฝึกทหาร +{val}%",
-    "s3_bWood": "เก็บไม้ +{spd}% / ผลผลิต +{yld}%{star}",
-    "s3_bFood": "เก็บอาหาร +{spd}% / ผลผลิต +{yld}%{star}",
-    "s3_bElec": "เก็บไฟฟ้า +{spd}% / ผลผลิต +{yld}%{star}",
+    "s3_bWood": "เก็บไม้ +{spd}% • ผลผลิต +{yld}%{star}",
+    "s3_bFood": "เก็บอาหาร +{spd}% • ผลผลิต +{yld}%{star}",
+    "s3_bElec": "เก็บไฟฟ้า +{spd}% • ผลผลิต +{yld}%{star}",
     "afSkills": "สกิลและเศรษฐกิจ",
     "econStripTitle": "บัฟทั้งไอดีที่ใช้งานอยู่ (จากสกิล S3 และดาวของฮีโร่ที่มี)",
     "econTrain": "ฝึกทหาร",
@@ -2357,7 +2537,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "synS2S3": "{name} S3 (Lv.{lv}): +{hp}% HP {fac} & +{dmg}% ดาเมจ",
     "synS3S3": "{name} S3 (Lv.{lv}): ความจุ +{cap} & ตัวเอง +{stat}% ATK/DEF",
     "synS4S3": "{name} S3 (Lv.{lv}): ดาเมจสกิลตัวเอง +{val}%",
-    "synS1GlobS3": "{name} S3 (Lv.{lv}): +{val}% ATK {fac}",
+    "synS1GlobS3": "{name} S3 (Lv.{lv}): +{def}% DEF {troop} & +{atk}% ATK",
     "atagSkillRoi": "อัปสกิลคุ้ม",
     "atagTrainSkill": "ฝึกทหาร",
     "atagGatherSkill": "เก็บทรัพยากร",
@@ -2393,8 +2573,8 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "bookPurpleLabel": "หนังสือสกิลสีม่วง (ระดับ A)",
     "bookBlueLabel": "หนังสือสกิลสีฟ้า (ระดับ B)",
     "bookCostHint": "Lv.1→20: 4,900 • Lv.20→30: 5,000 • รวม: 9,900",
-    "s3_bGathStar4": " (+20% ผลผลิตทั้งหมด)",
-    "s3_bGathStar5": " (+20% ผลผลิต, +15% เก็บเร็วทั้งหมด)",
+    "s3_bGathStar4": " • +20% ผลผลิตทั้งหมด",
+    "s3_bGathStar5": " • +20% ผลผลิต, +15% เก็บเร็วทั้งหมด",
     "econCampTrain": "ฝึกเฉพาะค่าย (BR/WoD/GoO)",
     "econWood": "ไม้ (เร็ว / ผลผลิต)",
     "econFood": "อาหาร (เร็ว / ผลผลิต)",
@@ -2480,8 +2660,8 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "btnCalcFormations": "คำนวณทัพที่ดีที่สุด →",
     "troopsAdvTitle": "ขั้นสูง: อาคารประจำฝ่ายและจำนวนทหารจริง",
     "troopsAdvSummary": "อาคาร {b} • ทหารจริง: {t}",
-    "resSubFormations": "การจัดทัพ",
-    "resSubAudit": "จุดอ่อนและชนะทาง",
+    "resSubFormations": "ทัพที่แนะนำ (Formations)",
+    "resSubAudit": "คู่มือพัฒนาไอดีและตรวจสอบจุดอ่อน",
     "btnCompareAlts": "เทียบทัพทางเลือก {n} แบบ",
     "btnHideAlts": "ซ่อนตารางเปรียบเทียบ",
     "btnViewAudit": "ดูคำแนะนำอัปเกรดที่คุ้มที่สุด ({n}) →",
@@ -2501,7 +2681,91 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "btnExportSub": "ดาวน์โหลดข้อมูลฮีโร่ อุปกรณ์ และทหารเป็นไฟล์ .json",
     "btnImportTitle": "โหลดไฟล์สำรอง (Import JSON)",
     "btnImportSub": "อัปโหลดไฟล์ .json ที่บันทึกไว้เพื่อกู้คืนข้อมูลทั้งหมดทันที",
-    "btnSaveShort": "บันทึก JSON"
+    "btnSaveShort": "บันทึก JSON",
+    "colStarsOnly": "ดาว",
+    "gearSortBtn": "เรียงตามพลัง ↓",
+    "gearResortBtn": "จัดเรียงพลังใหม่ ↓",
+    "gearRarityAll": "ทุกระดับ",
+    "gearEditedBadge": "แก้ไขแล้ว",
+    "gearNewBadge": "ใหม่",
+    "toastGearSorted": "เรียงลำดับอุปกรณ์ตามพลังแล้ว",
+    "armorModeLbl": "โหมดเกราะ:",
+    "armorModeBasicShort": "รวมเกราะ (เร็ว)",
+    "armorModeAdvShort": "ถอดเกราะ (แท็บ 2)",
+    "gearModeBasicOneLiner": "โหมดพื้นฐาน — ใส่เกราะไว้ตามเดิมในเกมแล้วกรอก CP ได้เลย สลับเป็นถอดเกราะเพื่อจัดสรรอุปกรณ์",
+    "resSubFormationsSub": "ทีมที่ดีที่สุด การจัดอุปกรณ์ และการจัดทหาร",
+    "resSubAuditSub": "อัปเกรดที่คุ้มค่าที่สุด จุดอ่อนทีม และตารางชนะทาง PvP",
+    "rsubSquadsBadge": "{n} ทัพ",
+    "upSubPlanSub": "แผนเปิดกล่อง เศษทอง และลำดับการใช้หนังสือสกิล",
+    "upSubChartSub": "กราฟจำลองพลัง CP (%) และบัฟรวมทั้งไอดี",
+    "upSubTableSub": "ตารางเศษฮีโร่ S / A / B ทั้งหมดและกฎการอัปเกรด",
+    "tipLang": "เปลี่ยนภาษาของหน้าจอ (EN / TH / JA / MS / ZH)",
+    "tipGuide": "เปิดคู่มือใช้งาน: หมายเหตุการประเมินผล วิธีสำรอง JSON และความต่างของโหมดเกราะ",
+    "tipSaveLoad": "ส่งออกไฟล์สำรอง .json นำเข้าไฟล์ที่บันทึกไว้ หรือโหลดข้อมูลตัวอย่าง",
+    "tipReset": "ล้างข้อมูลฮีโร่ อุปกรณ์ และทหารที่กรอกไว้ทั้งหมด (รูปโปรไฟล์ฮีโร่จะยังคงอยู่)",
+    "tipAdmin": "ตั้งค่าผู้ดูแลพันธมิตร (ต้องใส่ PIN): แถบประกาศ น้ำหนักสูตร และไอคอนฮีโร่",
+    "tipCalculate": "คำนวณทัพที่ดีที่สุด การจัดอุปกรณ์ และคำแนะนำการอัปเกรดที่คุ้มที่สุดทันที",
+    "tipTabHeroes": "ขั้นที่ 1: เลือกฮีโร่ที่คุณมีและกรอกเลเวล ดาว CP จริง และสกิล",
+    "tipTabGear": "ขั้นละเอียด: กรอกอุปกรณ์ทั้งหมดที่ถอดออกเพื่อให้ระบบจัดแถวหน้า/หลังให้ดีที่สุด",
+    "tipTabTroops": "ตั้งค่าเลเวล Military Center ค่ายทหาร อาคารฝ่าย และจำนวนทหาร T6–T10",
+    "tipTabResults": "ดูทัพที่แนะนำ การจัดอุปกรณ์ ตารางเปรียบเทียบ และคู่มือพัฒนาไอดี",
+    "tipTabUpgrades": "วางแผนใช้เศษฮีโร่ กล่องเลือก S1/S2 และหนังสือสกิลให้คุ้มค่าที่สุด",
+    "tipNavArmorMode": "สลับโหมดถอดเกราะ: ปิด = กรอก CP รวมเกราะปัจจุบัน; เปิด = ปลดล็อกแท็บอุปกรณ์เพื่อจัดสรรของใหม่",
+    "tipImportJson": "อัปโหลดไฟล์สำรอง .json เดิมเพื่อกู้คืนฮีโร่ อุปกรณ์ และทหารทั้งหมดทันที",
+    "tipSaveJson": "ดาวน์โหลดข้อมูลฮีโร่ อุปกรณ์ และทหารทั้งหมดเก็บไว้เป็นไฟล์ .json สำหรับสำรองหรือย้ายเครื่อง",
+    "tipLoadSample": "โหลดไอดีตัวอย่างที่มีฮีโร่ อุปกรณ์ และทหารครบเพื่อทดลองใช้งานทันที",
+    "tipNextStep": "ไปยังขั้นตอนถัดไป",
+    "tipArmorBasic": "โหมดเร็ว: ใส่เกราะไว้กับฮีโร่ในเกมตามเดิม แล้วกรอกค่า CP จริงที่แสดง",
+    "tipArmorAdv": "แม่นยำสูงสุด: ถอดเกราะทั้งหมดในเกม กรอก CP ตัวเปล่า แล้วเพิ่มอุปกรณ์ทั้งหมดในแท็บ 2",
+    "tipPickHeroes": "คลิกเพื่อเปิดหรือปิดตารางรูปฮีโร่ — แตะที่รูปเพื่อเพิ่มหรือนำฮีโร่ออกจากรายชื่อของคุณ",
+    "tipFilterFaction": "กรองรายชื่อฮีโร่ตามฝ่าย",
+    "tipAddCustomHero": "เพิ่มฮีโร่ใหม่หรือฮีโร่อนาคตที่ยังไม่มีในรายการหลัก",
+    "tipExpandAllDetails": "เปิดหรือซ่อนโหนดย่อย (+/5) อาวุธประจำตัว และสกิล (S1–S4) ของฮีโร่ทั้งหมดพร้อมกัน",
+    "tipHeroLevel": "เลเวลฮีโร่ (1–175) เพิ่มความจุทหารและพลังพื้นฐาน",
+    "tipHeroStars": "ตั้งค่าดาวฮีโร่ (0★–5★) ปลดล็อกเพดานสกิล (4★=Lv.20 + S4 MAX, 5★=Lv.30) และบัฟสำคัญ",
+    "tipHeroCP": "กรอกค่า CP จริงจากในเกมเพื่อความแม่นยำ 100% (ใช้แทนค่าประมาณการ)",
+    "tipHeroDetails": "เปิดหรือซ่อนโหนดย่อย (+/5) อาวุธประจำตัว สกิล (S1–S4) และปุ่มนำออก",
+    "tipHeroMaxSkills": "ปรับ S1, S2 และ S3 เป็นเพดานดาวปัจจุบันของฮีโร่นี้ในคลิกเดียว",
+    "tipHeroRemove": "นำฮีโร่นี้ออกจากรายการที่มี (เพิ่มกลับได้ตลอดเวลาที่ปุ่มเลือกฮีโร่)",
+    "tipAddGear": "เพิ่มอุปกรณ์ชิ้นนี้ (หรือเซ็ต 4 ชิ้น) ไว้ด้านบนสุดของรายการ",
+    "tipQuickGearSet": "เพิ่มเซ็ตครบ 4 ชิ้น (ปืน หมวก เกราะ รองเท้า) ตามค่านี้ทันที",
+    "tipGearSlotFilter": "กรองอุปกรณ์ตามช่องสวมใส่",
+    "tipGearRarityFilter": "กรองอุปกรณ์ตามสีระดับความหายาก",
+    "tipGearSort": "เรียงอุปกรณ์จาก CP สูงสุดไปต่ำสุด การ์ดจะไม่ย้ายที่ระหว่างแก้ไขเพื่อความสะดวก",
+    "tipGearClear": "ลบอุปกรณ์ทั้งหมดออกจากคลัง",
+    "tipGearRarityEdit": "เปลี่ยนระดับความหายากของชิ้นนี้ได้ทันทีโดยไม่ต้องลบเพิ่มใหม่",
+    "tipGearDup": "ทำสำเนาอุปกรณ์ชิ้นนี้เพิ่มอีก 1 ชิ้นไว้ติดกัน",
+    "tipGearDel": "ลบอุปกรณ์ชิ้นนี้",
+    "tipTroopsAdv": "คลิกเพื่อตั้งค่าอาคารประจำฝ่าย (ช่วงพุ่ง Lv.27–29) และจำนวนทหารจริง T6–T10",
+    "tipIncludeTroops": "เมื่อเปิด ระบบจะนับจำนวนทหาร T6–T10 จริงและแจ้งเตือนทหารขาด เมื่อปิดจะคิดเต็มตามระดับค่าย",
+    "tipQuickFillTroops": "กรอกจำนวนทหาร T7–T8 ตัวอย่างเพื่อทดสอบระบบจัดสรรทหาร",
+    "tipOptCount": "เลือกจำนวนทัพที่ต้องการคำนวณพร้อมกัน (4 ทัพต้องมี Premium Pass)",
+    "tipOptGoal": "Max Power เน้นค่า CP สูงสุด; Balanced Combat จัดแนวหน้า DEF 2 ตัว + แนวหลัง 3 ตัว",
+    "tipOptStrategy": "Maximize F1 ทุ่มของและตัวที่ดีที่สุดให้ทัพ 1; Balanced กระจายพลังให้ทัพ 1 และ 2 สมดุลกัน",
+    "tipOptPvP": "เน้นฝ่ายชนะทาง (WoD > BR > GoO > WoD) สำหรับรับมือศัตรูเฉพาะฝ่าย",
+    "tipResFormations": "ดูทีมที่แนะนำ ตำแหน่งแถวหน้า/หลัง การใส่อุปกรณ์ และการจัดทหาร",
+    "tipResAudit": "เปิดคู่มือพัฒนาไอดี: อัปเกรดที่คุ้มค่าที่สุด จุดอ่อนที่ควรแก้ และตารางชนะทาง",
+    "tipCompareAlts": "คลิกเพื่อเปรียบเทียบทัพทางเลือกอื่นจากฮีโร่ อุปกรณ์ และทหารชุดเดียวกัน",
+    "tipFragAB": "คลิกเพื่อกรอกเศษระดับ A / B และหนังสือสกิลสีม่วง / ฟ้า (สำหรับฝึกทหารและเก็บทรัพยากร)",
+    "tipUpPlan": "แผนเปิดกล่องเลือก เศษทอง และหนังสือสกิลที่คุ้มค่าที่สุดสำหรับทีมของคุณ",
+    "tipUpChart": "กราฟเปรียบเทียบการเติบโตของพลัง CP (%) และบัฟรวมทั้งไอดี",
+    "tipUpTable": "กรอกเศษที่มีบนตัวฮีโร่ S / A / B ทุกตัวและอ่านกฎการใช้เศษระยะยาว",
+    "tipChartNow": "แสดง % พลัง CP ที่เพิ่มขึ้นได้ทันทีจากเศษที่มีตอนนี้",
+    "tipChartMilestone": "เปรียบเทียบพลังเมื่ออัปครบ 4★ / 5★ เพื่อวางแผนสะสมเศษระยะยาว",
+    "s3_aCombatUnverified": "พาสซีฟสายรบ (Lv.{lv} — รอยืนยันค่าจากในเกม)",
+    "s3EstBadge": "~ประมาณ",
+    "tipS3Est": "ค่าประมาณการ — ยังไม่ได้เทียบยืนยัน 1:1 จากภาพหน้าจอในเกม",
+    "htag_maria": "หอเกียรติยศ • ฝึกทหาร • 4★ ความจุ +5%",
+    "s3_katrina_f": "น้ำมัน +100/วัน • ",
+    "s3_laura_c": " • +10 หีบ/วัน",
+    "s3_mia_v": " • +200% ดาเมจสกิลรถ",
+    "s3_maria_c2": " • ลดค่าฝึก -2%",
+    "s3_maria_c5": " • ลดค่าฝึก -5%",
+    "s3_vivian_f2": " • ค่าน้ำมัน -2",
+    "s3_vivian_f3": " • น้ำมัน -2 (Boomer -4)",
+    "s3_christina_f1": " • ค่าน้ำมัน -2",
+    "s3_christina_f3": " • ค่าน้ำมัน -4",
+    "s3_vivian_f1": " • ค่าน้ำมัน -1"
   },
   "ja": {
     "appTitle": "1T1S — Last Z: 編成＆戦力最適化ツール",
@@ -2597,7 +2861,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "phCPBasic": "例: 2.88M (装備込み)",
     "skillLevelsHdr": "スキルLv (S1–S3: 1–30):",
     "s4AutoMax": "MAX (4★+ 自動)",
-    "s4Locked": "🔒 未解放 (4★)",
+    "s4Locked": "🔒 未解放 (4★ Lv.50)",
     "htag_s4_BR": "S4 DPS • 対ライダー+10% / 対シューター被ダメ-10%",
     "htag_s4_WOD": "S4 DPS • 対アサルト+10% / 対ライダー被ダメ-10%",
     "htag_s4_GOO": "S4 DPS • 対シューター+10% / 対アサルト被ダメ-10%",
@@ -3030,29 +3294,29 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "s3_s1cap_sb3": "防御+10%, 訓練費-5%",
     "s3_s1cap_sb4": "攻防+10%, 訓練費-5%",
     "s3_s1cap_sb5": "全兵攻防+10%, 訓練費-5%",
-    "s3_s1glob": "{fac}攻撃 +{val}%",
+    "s3_s1glob": "{troop} 防御+{def}% • 攻撃+{atk}%",
     "s3_s2tank": "{fac}HP +{hp}% & ダメ+{dmg}%",
     "s3_s3dps": "兵士容量+{cap} & 自身攻防+{stat}%",
     "s3_s4dps": "自身スキルダメ +{val}%",
-    "s3_sophia": "建築速度+{spd}% • 無料{min}分{cost}",
-    "s3_sophia_c4": " • 資源-5%",
-    "s3_sophia_c5": " • 資源-10%",
-    "s3_amelia": "研究速度+{spd}% • 無料{min}分{cost}",
-    "s3_amelia_c": " • 資源-{pct}%",
-    "s3_katrina": "燃料+100/日 • 放置EXP+{exp}%{rec}",
-    "s3_katrina_r": " • 燃料回復+10%",
-    "s3_laura": "レーダー+5/日 • レーダーEXP+{exp}%",
-    "s3_mia": "改造図面+{bp}/日 • 車両EXP+{exp}%",
+    "s3_sophia": "建築速度 +{spd}% • 無料 {min}分{cost}",
+    "s3_sophia_c4": " • 資源 -5%",
+    "s3_sophia_c5": " • 資源 -15%",
+    "s3_amelia": "研究速度 +{spd}% • 無料 {min}分{cost}",
+    "s3_amelia_c": " • 資源 -{pct}%",
+    "s3_katrina": "{fuel}放置EXP +{exp}%{rec}",
+    "s3_katrina_r": " • 燃料回復 +10%",
+    "s3_laura": "レーダー +{radar}/日 • EXP +{exp}%{chest}",
+    "s3_mia": "設計図 +{bp}/日 • 車両EXP +{exp}%{veh}",
     "s3_chinatsu": "同盟対決pt +{val}%",
-    "s3_maria": "兵士訓練速度 +{val}% • 費用軽減",
-    "s3_vivian": "モンスターダメ +{val}% • 燃料軽減",
-    "s3_christina": "攻城時間 -{sec}秒 • 燃料軽減",
-    "s3_aDef": "自身/部隊防御 +{val}",
-    "s3_aAtk": "自身/部隊攻撃 +{val}",
+    "s3_maria": "訓練速度 +{val}%{cost}",
+    "s3_vivian": "対ゾンビダメ +{val}%{fuel}",
+    "s3_christina": "攻城時間 -{sec}秒{fuel}",
+    "s3_aDef": "自身DEF +{val}",
+    "s3_aAtk": "自身ATK +{val}",
     "s3_bTrain": "兵士訓練速度 +{val}%",
-    "s3_bWood": "木材速度+{spd}% / 収量+{yld}%{star}",
-    "s3_bFood": "食料速度+{spd}% / 収量+{yld}%{star}",
-    "s3_bElec": "電力速度+{spd}% / 収量+{yld}%{star}",
+    "s3_bWood": "木材速度 +{spd}% • 収量 +{yld}%{star}",
+    "s3_bFood": "食料速度 +{spd}% • 収量 +{yld}%{star}",
+    "s3_bElec": "電力速度 +{spd}% • 収量 +{yld}%{star}",
     "afSkills": "スキル＆経済",
     "econStripTitle": "有効なアカウント全体バフ（所持ヒーローのS3スキル＆星から自動集計）",
     "econTrain": "兵士訓練",
@@ -3064,7 +3328,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "synS2S3": "{name} S3 (Lv.{lv}): {fac} HP+{hp}% & ダメ+{dmg}%",
     "synS3S3": "{name} S3 (Lv.{lv}): 容量+{cap} & 自身攻防+{stat}%",
     "synS4S3": "{name} S3 (Lv.{lv}): 自身スキルダメ+{val}%",
-    "synS1GlobS3": "{name} S3 (Lv.{lv}): {fac}攻撃+{val}%",
+    "synS1GlobS3": "{name} S3 (Lv.{lv}): {troop} 防御+{def}% & 攻撃+{atk}%",
     "atagSkillRoi": "スキル高ROI",
     "atagTrainSkill": "訓練速度",
     "atagGatherSkill": "採集速度",
@@ -3100,8 +3364,8 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "bookPurpleLabel": "紫スキル書（Aクラス）",
     "bookBlueLabel": "青スキル書（Bクラス）",
     "bookCostHint": "Lv.1→20: 4,900 • Lv.20→30: 5,000 • 計: 9,900",
-    "s3_bGathStar4": " (全資源収量+20%)",
-    "s3_bGathStar5": " (全収量+20%, 全採集速度+15%)",
+    "s3_bGathStar4": " • 全収量 +20%",
+    "s3_bGathStar5": " • 全収量 +20%, 全速度 +15%",
     "econCampTrain": "兵舎別訓練 (BR/WoD/GoO)",
     "econWood": "木材 (速度 / 収量)",
     "econFood": "食料 (速度 / 収量)",
@@ -3188,7 +3452,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "troopsAdvTitle": "詳細設定: 陣営施設＆所持兵士数",
     "troopsAdvSummary": "施設 {b} • 兵士数: {t}",
     "resSubFormations": "最適編成",
-    "resSubAudit": "改善診断＆相性",
+    "resSubAudit": "育成ガイド＆弱点診断",
     "btnCompareAlts": "候補トップ{n}を比較",
     "btnHideAlts": "比較を閉じる",
     "btnViewAudit": "強化アドバイスを見る ({n}件) →",
@@ -3208,7 +3472,91 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "btnExportSub": "ヒーロー・装備・兵士データを .json ファイルで保存",
     "btnImportTitle": "バックアップ読込 (Import JSON)",
     "btnImportSub": "保存済みの .json ファイルを選択して即座に復元",
-    "btnSaveShort": "JSON保存"
+    "btnSaveShort": "JSON保存",
+    "colStarsOnly": "星",
+    "gearSortBtn": "戦力順に並べ替え ↓",
+    "gearResortBtn": "戦力順に再整列 ↓",
+    "gearRarityAll": "全レア度",
+    "gearEditedBadge": "編集済",
+    "gearNewBadge": "新規",
+    "toastGearSorted": "装備を戦力順に並べ替えました。",
+    "armorModeLbl": "装備モード:",
+    "armorModeBasicShort": "装備込み (簡単)",
+    "armorModeAdvShort": "装備分離 (タブ2)",
+    "gearModeBasicOneLiner": "ベーシック — 装備を着けたまま実戦力CPを入力。装備を最適配分するには「装備分離」に切替。",
+    "resSubFormationsSub": "最強メンバー・装備配分・兵士割り当て",
+    "resSubAuditSub": "高ROI強化ポイント・編成ミス診断＆PvP相性図",
+    "rsubSquadsBadge": "{n}編成",
+    "upSubPlanSub": "選択箱・万能欠片・スキル書の優先投入プラン",
+    "upSubChartSub": "編成CP上昇率(%)グラフ＆アカウント全体バフ",
+    "upSubTableSub": "全S/A/Bヒーロー欠片表＆長期育成ルール",
+    "tipLang": "表示言語を切り替えます（EN / TH / JA / MS / ZH）。",
+    "tipGuide": "クイックガイド：戦力目安の注意、JSON保存手順、装備モードの違いを表示します。",
+    "tipSaveLoad": "アカウントデータの .json バックアップ出力・読込、またはサンプルデータ読込を行います。",
+    "tipReset": "入力済みのヒーロー・装備・兵士データを初期化します（アイコン画像は保持されます）。",
+    "tipAdmin": "同盟管理者設定（PIN保護）：お知らせバナー・計算係数・ヒーローアイコン管理。",
+    "tipCalculate": "最適編成・装備配分・高ROI強化診断を今すぐ計算します。",
+    "tipTabHeroes": "ステップ1：所持ヒーローを選び、Lv・星・実戦力CP・スキルを入力します。",
+    "tipTabGear": "精密モード：外した全装備を登録すると前列・後列に最適配分されます。",
+    "tipTabTroops": "軍事センター・兵舎Lv・陣営施設・所持兵士数（T6〜T10）を設定します。",
+    "tipTabResults": "最適編成・装備配分・候補比較・育成ガイドを確認します。",
+    "tipTabUpgrades": "欠片・選択箱・スキル書の最適投入プランをシミュレーションします。",
+    "tipNavArmorMode": "装備分離モード切替：OFF＝装備込み実戦力CPを使用、ON＝装備タブを開放して最適配分。",
+    "tipImportJson": "保存済みの .json バックアップを読み込み、全データを即座に復元します。",
+    "tipSaveJson": "現在のヒーロー・装備・兵士データを .json ファイルとして保存します（別端末への移行にも利用可能）。",
+    "tipLoadSample": "デモ用のサンプルデータを読み込み、ツールの動作をすぐ確認できます。",
+    "tipNextStep": "次の設定ステップへ進みます。",
+    "tipArmorBasic": "簡単モード：ゲーム内で装備を着けたまま実戦力CPを入力します。",
+    "tipArmorAdv": "高精度モード：ゲーム内で装備をすべて外して素のCPを入力し、タブ2で所持装備を登録します。",
+    "tipPickHeroes": "クリックしてヒーロー一覧を開閉 — アイコンをタップして所持・未所持を切り替えます。",
+    "tipFilterFaction": "陣営別にヒーロー一覧と所持リストを絞り込みます。",
+    "tipAddCustomHero": "未実装または新規追加のヒーローを手動登録します。",
+    "tipExpandAllDetails": "全所持ヒーローのサブノード・専用武器・スキル（S1〜S4）を一括開閉します。",
+    "tipHeroLevel": "ヒーローLv（1〜175）。兵士容量と推定戦力に影響します。",
+    "tipHeroStars": "星ランク（0★〜5★）。兵士容量・スキル上限（4★=Lv.20＋S4 MAX、5★=Lv.30）・シナジーを解放します。",
+    "tipHeroCP": "ゲーム内の実測ヒーローCPを入力すると推定値より100%優先して高精度に計算します。",
+    "tipHeroDetails": "サブノード（+/5）・専用武器・スキル（S1〜S4）・リスト除外を開閉します。",
+    "tipHeroMaxSkills": "ワンクリックでS1〜S3を現在の星上限まで引き上げます。",
+    "tipHeroRemove": "このヒーローを所持リストから外します（いつでも再追加できます）。",
+    "tipAddGear": "入力した装備（または4点セット）をリスト最上部に追加します。",
+    "tipQuickGearSet": "この条件で4点セット（銃・兜・鎧・靴）を一括追加します。",
+    "tipGearSlotFilter": "部位別に装備を絞り込みます。",
+    "tipGearRarityFilter": "レア度別に装備を絞り込みます。",
+    "tipGearSort": "装備を戦力順に並べ替えます。編集中のカードは勝手に移動しません。",
+    "tipGearClear": "登録済みの装備をすべて削除します。",
+    "tipGearRarityEdit": "削除せずにこの装備のレア度を直接変更します。",
+    "tipGearDup": "この装備をすぐ隣に複製します。",
+    "tipGearDel": "この装備を削除します。",
+    "tipTroopsAdv": "クリックして陣営施設（Lv.27〜29の大幅容量増）と所持兵士数（T6〜T10）を設定します。",
+    "tipIncludeTroops": "ONにすると実所持兵士数で不足や他陣営補填を計算します。OFFなら解放済みの最大ティアを前提とします。",
+    "tipQuickFillTroops": "テスト用のT7〜T8サンプル兵士数を入力します。",
+    "tipOptCount": "同時に最適化する編成数を選択します（4編成はプレミアムパスが必要）。",
+    "tipOptGoal": "最大戦力(CP)は純粋なCP最大化、実戦バランスは前列タンク2＋後列3の構成を重視します。",
+    "tipOptStrategy": "第1編成最大化はF1に戦力集中、バランスはF1・F2を均等に強化します。",
+    "tipOptPvP": "特定陣営に対する相性有利（WoD > BR > GoO > WoD）を優先します。",
+    "tipResFormations": "最適編成・前列/後列配置・装備配分・割り当て兵士を表示します。",
+    "tipResAudit": "高ROIの次強化ポイント・編成ミス診断・陣営相性トライアングルを表示します。",
+    "tipCompareAlts": "同じ所持ヒーロー・装備・兵士条件で次点候補を比較表示します。",
+    "tipFragAB": "クリックして紫A・青B欠片および紫・青スキル書（訓練・採集向け）を入力します。",
+    "tipUpPlan": "選択箱・万能欠片・スキル書の最優先投入プランを表示します。",
+    "tipUpChart": "編成CP上昇率(%)チャートとアカウント全体の有効バフを表示します。",
+    "tipUpTable": "全S/A/Bヒーローの個別所持欠片入力表と長期育成ルールを表示します。",
+    "tipChartNow": "現在の所持欠片で今すぐ伸ばせる編成CP成長率を表示します。",
+    "tipChartMilestone": "4★/5★達成時の伸び率を比較し、長期的な温存先を判断します。",
+    "s3_aCombatUnverified": "戦闘パッシブ (Lv.{lv} — ゲーム内実測待ち)",
+    "s3EstBadge": "~推定",
+    "tipS3Est": "推定値 — ゲーム内スクリーンショットでの1:1検証がまだ完了していません。",
+    "htag_maria": "殿堂容量 • 訓練 • 4★ 容量+5%",
+    "s3_katrina_f": "燃料 +100/日 • ",
+    "s3_laura_c": " • 追加宝箱+10/日",
+    "s3_mia_v": " • 車両スキルダメ+200%",
+    "s3_maria_c2": " • 資源 -2%",
+    "s3_maria_c5": " • 資源 -5%",
+    "s3_vivian_f2": " • 燃料 -2",
+    "s3_vivian_f3": " • 燃料 -2 (ブーマー -4)",
+    "s3_christina_f1": " • 燃料 -2",
+    "s3_christina_f3": " • 燃料 -4",
+    "s3_vivian_f1": " • 燃料 -1"
   },
   "ms": {
     "appTitle": "1T1S — Last Z: Pengoptimum Formasi & Kuasa",
@@ -3304,7 +3652,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "phCPBasic": "cth. 2.88M (dgn perisai)",
     "skillLevelsHdr": "Tahap Kemahiran (S1–S3: 1–30):",
     "s4AutoMax": "MAX (4★+ Auto)",
-    "s4Locked": "🔒 Dikunci (4★)",
+    "s4Locked": "🔒 Dikunci (4★ Lv.50)",
     "htag_s4_BR": "S4 DPS • +10% lwn Rider / -10% drpd Shooter",
     "htag_s4_WOD": "S4 DPS • +10% lwn Assaulter / -10% drpd Rider",
     "htag_s4_GOO": "S4 DPS • +10% lwn Shooter / -10% drpd Assaulter",
@@ -3737,29 +4085,29 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "s3_s1cap_sb3": "+10% DEF, -5% Kos",
     "s3_s1cap_sb4": "+10% ATK/DEF, -5% Kos",
     "s3_s1cap_sb5": "+10% Semua ATK/DEF, -5% Kos",
-    "s3_s1glob": "ATK {fac} +{val}%",
+    "s3_s1glob": "DEF {troop} +{def}% • ATK +{atk}%",
     "s3_s2tank": "HP {fac} +{hp}% & DMG +{dmg}%",
     "s3_s3dps": "Kap. +{cap} & ATK/DEF Sendiri +{stat}%",
     "s3_s4dps": "DMG Kemahiran Sendiri +{val}%",
-    "s3_sophia": "Laju Bina +{spd}% • Percuma {min}m{cost}",
-    "s3_sophia_c4": " • -5% RSS",
-    "s3_sophia_c5": " • -10% RSS",
-    "s3_amelia": "Laju Kajian +{spd}% • Percuma {min}m{cost}",
-    "s3_amelia_c": " • -{pct}% RSS",
-    "s3_katrina": "Minyak +100/h • Idle EXP +{exp}%{rec}",
-    "s3_katrina_r": " • Pulih Minyak +10%",
-    "s3_laura": "Radar +5/h • EXP Radar +{exp}%",
-    "s3_mia": "Pelan Mod +{bp}/h • EXP Kend. +{exp}%",
+    "s3_sophia": "Kelajuan Bina +{spd}% • Percuma {min}m{cost}",
+    "s3_sophia_c4": " • -5% Sumber",
+    "s3_sophia_c5": " • -15% Sumber",
+    "s3_amelia": "Kelajuan Kajian +{spd}% • Percuma {min}m{cost}",
+    "s3_amelia_c": " • -{pct}% Sumber",
+    "s3_katrina": "{fuel}Idle EXP +{exp}%{rec}",
+    "s3_katrina_r": " • +10% Pemulihan Api",
+    "s3_laura": "Radar +{radar}/h • EXP Radar +{exp}%{chest}",
+    "s3_mia": "Pelan Mod +{bp}/h • EXP Kend. +{exp}%{veh}",
     "s3_chinatsu": "Mata Duel Perikatan +{val}%",
-    "s3_maria": "Laju Latihan Tentera +{val}% • -Kos",
-    "s3_vivian": "DMG Raksasa +{val}% • -Kos Minyak",
-    "s3_christina": "Masa Kepung -{sec}s • -Minyak",
-    "s3_aDef": "DEF Sendiri/Skuad +{val}",
-    "s3_aAtk": "ATK Sendiri/Skuad +{val}",
+    "s3_maria": "Kelajuan Latihan +{val}%{cost}",
+    "s3_vivian": "DMG Raksasa +{val}%{fuel}",
+    "s3_christina": "Masa Kepungan -{sec}s{fuel}",
+    "s3_aDef": "DEF Diri +{val}",
+    "s3_aAtk": "ATK Diri +{val}",
     "s3_bTrain": "Laju Latihan Tentera +{val}%",
-    "s3_bWood": "Laju Kayu +{spd}% / Hasil +{yld}%{star}",
-    "s3_bFood": "Laju Makanan +{spd}% / Hasil +{yld}%{star}",
-    "s3_bElec": "Laju Elektrik +{spd}% / Hasil +{yld}%{star}",
+    "s3_bWood": "Kelajuan Kayu +{spd}% • Hasil +{yld}%{star}",
+    "s3_bFood": "Kelajuan Makanan +{spd}% • Hasil +{yld}%{star}",
+    "s3_bElec": "Kelajuan Elektrik +{spd}% • Hasil +{yld}%{star}",
     "afSkills": "Kemahiran & Ekon",
     "econStripTitle": "Buff Global Akaun Aktif (Daripada S3 & Bintang Hero Dimiliki)",
     "econTrain": "Latihan Tentera",
@@ -3771,7 +4119,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "synS2S3": "{name} S3 (Lv.{lv}): +{hp}% HP {fac} & +{dmg}% DMG",
     "synS3S3": "{name} S3 (Lv.{lv}): +{cap} Kap. & +{stat}% ATK/DEF Sendiri",
     "synS4S3": "{name} S3 (Lv.{lv}): +{val}% DMG Kemahiran",
-    "synS1GlobS3": "{name} S3 (Lv.{lv}): +{val}% ATK {fac}",
+    "synS1GlobS3": "{name} S3 (Lv.{lv}): +{def}% DEF {troop} & +{atk}% ATK",
     "atagSkillRoi": "ROI SKILL",
     "atagTrainSkill": "LATIHAN",
     "atagGatherSkill": "KUMPUL RSS",
@@ -3807,8 +4155,8 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "bookPurpleLabel": "Buku Kemahiran Ungu (Kelas A)",
     "bookBlueLabel": "Buku Kemahiran Biru (Kelas B)",
     "bookCostHint": "Lv.1→20: 4,900 • Lv.20→30: 5,000 • Jumlah: 9,900",
-    "s3_bGathStar4": " (+20% Hasil Semua)",
-    "s3_bGathStar5": " (+20% Hasil Semua, +15% Laju Semua)",
+    "s3_bGathStar4": " • +20% Semua Hasil",
+    "s3_bGathStar5": " • +20% Semua Hasil, +15% Semua Kelajuan",
     "econCampTrain": "Latih Kem (BR/WoD/GoO)",
     "econWood": "Kayu (Laju / Hasil)",
     "econFood": "Makanan (Laju / Hasil)",
@@ -3894,8 +4242,8 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "btnCalcFormations": "Kira Formasi Optimum →",
     "troopsAdvTitle": "Lanjutan: Bangunan Puak & Kiraan Tentera Sebenar",
     "troopsAdvSummary": "Bangunan {b} • Tentera: {t}",
-    "resSubFormations": "Formasi",
-    "resSubAudit": "Audit & Kaunter PvP",
+    "resSubFormations": "Formasi Optimum",
+    "resSubAudit": "Panduan Progres & Audit",
     "btnCompareAlts": "Banding Top {n} Alternatif",
     "btnHideAlts": "Sembunyi Alternatif",
     "btnViewAudit": "Lihat Audit & Tip ROI ({n}) →",
@@ -3915,7 +4263,91 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "btnExportSub": "Muat turun semua hero, peralatan & tentera sebagai fail .json",
     "btnImportTitle": "Muat Sandaran (Import JSON)",
     "btnImportSub": "Muat naik fail .json yang disimpan untuk pulihkan serta-merta",
-    "btnSaveShort": "Simpan JSON"
+    "btnSaveShort": "Simpan JSON",
+    "colStarsOnly": "Bintang",
+    "gearSortBtn": "Susun ikut Kuasa ↓",
+    "gearResortBtn": "Susun Semula Kuasa ↓",
+    "gearRarityAll": "Semua Gred",
+    "gearEditedBadge": "DIEDIT",
+    "gearNewBadge": "BARU",
+    "toastGearSorted": "Peralatan disusun mengikut kuasa.",
+    "armorModeLbl": "Mod Perisai:",
+    "armorModeBasicShort": "Dengan Perisai (Cepat)",
+    "armorModeAdvShort": "Tanggalkan (Tab 2)",
+    "gearModeBasicOneLiner": "Mod Asas — Biarkan perisai dipakai dalam permainan & masukkan CP Hero. Tukar ke Tanggalkan untuk optimumkan gear.",
+    "resSubFormationsSub": "Skuad terbaik, susunan peralatan & agihan tentera",
+    "resSubAuditSub": "Naik taraf ROI tertinggi, audit kesilapan & kaunter PvP",
+    "rsubSquadsBadge": "{n}× Skuad",
+    "upSubPlanSub": "Kotak pilihan, serpihan universal & keutamaan buku skils",
+    "upSubChartSub": "Carta simulasi pertumbuhan CP (%) & buff akaun",
+    "upSubTableSub": "Jadual penuh serpihan hero S / A / B & peraturan strategi",
+    "tipLang": "Tukar bahasa antaramuka (EN / TH / JA / MS / ZH).",
+    "tipGuide": "Buka panduan ringkas: Notis Anggaran, cara sandaran JSON & mod Perisai.",
+    "tipSaveLoad": "Eksport akaun ke fail sandaran .json, muat sandaran sedia ada, atau cuba akaun contoh.",
+    "tipReset": "Padam semua data hero, peralatan & tentera dalam pelayar ini (potret hero dikekalkan).",
+    "tipAdmin": "Kawalan Admin Pakatan (dilindungi PIN): sepanduk pengumuman, berat formula & potret hero.",
+    "tipCalculate": "Kira formasi terbaik, susunan gear & audit naik taraf ROI tertinggi sekarang.",
+    "tipTabHeroes": "Langkah 1: Pilih hero dimiliki dan masukkan Tahap, Bintang, CP Sebenar & Kemahiran.",
+    "tipTabGear": "Langkah Terperinci: Masukkan semua gear ditanggalkan untuk agihan Baris Depan/Belakang optimum.",
+    "tipTabTroops": "Tetapkan Pusat Tentera, Kem Tentera, Bangunan Puak & kiraan tentera T6–T10.",
+    "tipTabResults": "Lihat skuad optimum, susunan gear, perbandingan alternatif & panduan progres.",
+    "tipTabUpgrades": "Rancang Serpihan Hero, Kotak Pilihan S1/S2 & Buku Kemahiran untuk ROI maksimum.",
+    "tipNavArmorMode": "Tukar Mod Tanggalkan Perisai: OFF guna CP dengan perisai dipakai; ON buka tab Peralatan untuk agihan tepat.",
+    "tipImportJson": "Muat naik fail sandaran .json untuk pulihkan semua hero, gear & tentera serta-merta.",
+    "tipSaveJson": "Muat turun semua data sebagai fail sandaran .json untuk simpanan atau peranti lain.",
+    "tipLoadSample": "Muat akaun demo sedia ada untuk mencuba pengoptimum serta-merta.",
+    "tipNextStep": "Teruskan ke langkah persediaan seterusnya.",
+    "tipArmorBasic": "Mod pantas: biarkan perisai dipakai dalam permainan & masukkan CP Sebenar yang terpapar.",
+    "tipArmorAdv": "Paling tepat: tanggalkan semua perisai dalam permainan, masukkan CP kosong, kemudian tambah gear di Tab 2.",
+    "tipPickHeroes": "Klik untuk buka atau tutup grid potret — ketik mana-mana hero untuk tambah atau buang dari senarai anda.",
+    "tipFilterFaction": "Tapis pemilih hero dan senarai anda mengikut puak.",
+    "tipAddCustomHero": "Tambah hero baharu atau akan datang yang belum ada dalam senarai lalai.",
+    "tipExpandAllDetails": "Buka atau tutup Sub-nod (+/5), Senjata Eksklusif & Kemahiran (S1–S4) untuk semua hero serentak.",
+    "tipHeroLevel": "Tahap hero (1–175). Meningkatkan kapasiti tentera dan anggaran kuasa.",
+    "tipHeroStars": "Tetapkan bintang hero (0★–5★). Membuka had kemahiran (4★=Lv.20 + S4 MAX, 5★=Lv.30) & sinergi.",
+    "tipHeroCP": "Masukkan CP Hero sebenar dari permainan untuk ketepatan 100% (menggantikan anggaran).",
+    "tipHeroDetails": "Buka atau sembunyi Sub-nod (+/5), Senjata Eksklusif, Kemahiran (S1–S4) & butang Buang.",
+    "tipHeroMaxSkills": "Tetapkan S1, S2 & S3 ke had bintang semasa hero ini dalam satu klik.",
+    "tipHeroRemove": "Buang hero ini daripada senarai dimiliki (boleh ditambah semula bila-bila masa).",
+    "tipAddGear": "Tambah item ini (atau set 4 bahagian) ke bahagian atas senarai peralatan anda.",
+    "tipQuickGearSet": "Tambah set lengkap 4 bahagian (Senapang, Topi, Perisai, But) dengan tetapan ini.",
+    "tipGearSlotFilter": "Tapis inventori peralatan mengikut slot.",
+    "tipGearRarityFilter": "Tapis inventori peralatan mengikut gred warna.",
+    "tipGearSort": "Susun peralatan dari CP tertinggi ke terendah. Kad kekal di tempatnya semasa mengedit.",
+    "tipGearClear": "Padam semua peralatan daripada inventori anda.",
+    "tipGearRarityEdit": "Tukar gred peralatan ini secara langsung tanpa memadamnya.",
+    "tipGearDup": "Salin peralatan ini betul-betul di sebelah asalnya.",
+    "tipGearDel": "Padam peralatan ini.",
+    "tipTroopsAdv": "Klik untuk tetapkan Bangunan Puak (lonjakan kapasiti Lv.27–29) & kiraan tentera T6–T10.",
+    "tipIncludeTroops": "Apabila AKTIF, formasi guna jumlah tentera T6–T10 sebenar & kesan kekurangan. Apabila TUTUP, anggap penuh.",
+    "tipQuickFillTroops": "Isi jumlah tentera T7–T8 contoh untuk menguji agihan tentera.",
+    "tipOptCount": "Pilih bilangan formasi untuk dioptimumkan serentak (4× perlukan Pas Premium).",
+    "tipOptGoal": "Kuasa Maksimum (CP) utamakan CP tertinggi; Tempur Seimbang utamakan 2 Tank Depan + 3 Belakang.",
+    "tipOptStrategy": "Maksimumkan F1 tumpukan hero & gear terbaik ke Formasi 1; Seimbang bahagikan antara F1 & F2.",
+    "tipOptPvP": "Utamakan bonus kaunter puak (WoD > BR > GoO > WoD) menentang musuh tertentu.",
+    "tipResFormations": "Lihat skuad optimum, susunan Depan/Belakang, peralatan & agihan tentera.",
+    "tipResAudit": "Buka Panduan Progres & Audit: naik taraf ROI tertinggi, amaran kesilapan & Segi Tiga Kaunter.",
+    "tipCompareAlts": "Buka untuk membandingkan alternatif skuad sebelah-menyebelah dengan sumber yang sama.",
+    "tipFragAB": "Klik untuk masukkan serpihan Kelas A/B & buku Ungu/Biru (untuk Latihan & Pengumpulan).",
+    "tipUpPlan": "Pelan terbaik untuk Kotak Pilihan, Serpihan Universal & Buku Kemahiran.",
+    "tipUpChart": "Carta visual pertumbuhan % CP Formasi & buff ekonomi akaun aktif.",
+    "tipUpTable": "Masukkan serpihan separa 'Pada Hero' bagi semua hero S/A/B & baca peraturan strategi.",
+    "tipChartNow": "Papar pertumbuhan % CP yang boleh dicapai sekarang dengan serpihan semasa.",
+    "tipChartMilestone": "Bandingkan kesan penuh 4★ / 5★ untuk merancang simpanan jangka panjang.",
+    "s3_aCombatUnverified": "Pasif Tempur (Lv.{lv} — menunggu data tangkapan skrin)",
+    "s3EstBadge": "~Angg.",
+    "tipS3Est": "Formula anggaran — belum disahkan 1:1 berdasarkan tangkapan skrin dalam permainan.",
+    "htag_maria": "Kapasiti HoH • Latihan • 4★ +5% Kap",
+    "s3_katrina_f": "Bahan Api +100/h • ",
+    "s3_laura_c": " • +10 Peti/h",
+    "s3_mia_v": " • +200% DMG Kemahiran Kend.",
+    "s3_maria_c2": " • -2% Kos Latihan",
+    "s3_maria_c5": " • -5% Kos Latihan",
+    "s3_vivian_f2": " • Bahan Api -2",
+    "s3_vivian_f3": " • Api -2 (Boomer -4)",
+    "s3_christina_f1": " • Bahan Api -2",
+    "s3_christina_f3": " • Bahan Api -4",
+    "s3_vivian_f1": " • Bahan Api -1"
   },
   "zh": {
     "appTitle": "1T1S — Last Z: 编队与战力优化器",
@@ -4011,7 +4443,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "phCPBasic": "例：2.88M（含装备）",
     "skillLevelsHdr": "技能等级 (S1–S3: 1–30)：",
     "s4AutoMax": "满级 (4★+自动)",
-    "s4Locked": "🔒 未解锁 (4★)",
+    "s4Locked": "🔒 未解锁 (4★ Lv.50)",
     "htag_s4_BR": "S4输出 • 对骑兵+10% / 抗射手-10%",
     "htag_s4_WOD": "S4输出 • 对突击+10% / 抗骑兵-10%",
     "htag_s4_GOO": "S4输出 • 对射手+10% / 抗突击-10%",
@@ -4444,29 +4876,29 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "s3_s1cap_sb3": "+10%防御, -5%造兵消耗",
     "s3_s1cap_sb4": "+10%攻防, -5%造兵消耗",
     "s3_s1cap_sb5": "全兵种+10%攻防, -5%消耗",
-    "s3_s1glob": "{fac}攻击 +{val}%",
+    "s3_s1glob": "{troop} 防御+{def}% • 攻击+{atk}%",
     "s3_s2tank": "{fac}生命 +{hp}% & 伤害 +{dmg}%",
     "s3_s3dps": "带兵+{cap} & 自身攻防+{stat}%",
     "s3_s4dps": "自身技能伤害 +{val}%",
-    "s3_sophia": "建筑速度+{spd}% • 免费{min}分{cost}",
-    "s3_sophia_c4": " • 资源-5%",
-    "s3_sophia_c5": " • 资源-10%",
-    "s3_amelia": "科研速度+{spd}% • 免费{min}分{cost}",
-    "s3_amelia_c": " • 资源-{pct}%",
-    "s3_katrina": "燃油+100/天 • 挂机经验+{exp}%{rec}",
-    "s3_katrina_r": " • 燃油恢复+10%",
-    "s3_laura": "雷达+5/天 • 雷达经验+{exp}%",
-    "s3_mia": "改装图纸+{bp}/天 • 战车经验+{exp}%",
+    "s3_sophia": "建造速度 +{spd}% • 免费 {min}分{cost}",
+    "s3_sophia_c4": " • 消耗 -5%",
+    "s3_sophia_c5": " • 消耗 -15%",
+    "s3_amelia": "研究速度 +{spd}% • 免费 {min}分{cost}",
+    "s3_amelia_c": " • 消耗 -{pct}%",
+    "s3_katrina": "{fuel}挂机经验 +{exp}%{rec}",
+    "s3_katrina_r": " • 燃油恢复 +10%",
+    "s3_laura": "雷达 +{radar}/天 • 雷达经验 +{exp}%{chest}",
+    "s3_mia": "改装图纸 +{bp}/天 • 载具经验 +{exp}%{veh}",
     "s3_chinatsu": "联盟对决积分 +{val}%",
-    "s3_maria": "造兵速度 +{val}% • 降低消耗",
-    "s3_vivian": "打野伤害 +{val}% • 降低燃油",
-    "s3_christina": "拆城时间 -{sec}秒 • 降低燃油",
-    "s3_aDef": "自身/部队防御 +{val}",
-    "s3_aAtk": "自身/部队攻击 +{val}",
+    "s3_maria": "部队训练速度 +{val}%{cost}",
+    "s3_vivian": "打野伤害 +{val}%{fuel}",
+    "s3_christina": "攻城时间 -{sec}秒{fuel}",
+    "s3_aDef": "自身防御 +{val}",
+    "s3_aAtk": "自身攻击 +{val}",
     "s3_bTrain": "造兵速度 +{val}%",
-    "s3_bWood": "木材速度+{spd}% / 产量+{yld}%{star}",
-    "s3_bFood": "粮食速度+{spd}% / 产量+{yld}%{star}",
-    "s3_bElec": "电力速度+{spd}% / 产量+{yld}%{star}",
+    "s3_bWood": "木材采集 +{spd}% • 产量 +{yld}%{star}",
+    "s3_bFood": "食物采集 +{spd}% • 产量 +{yld}%{star}",
+    "s3_bElec": "电力采集 +{spd}% • 产量 +{yld}%{star}",
     "afSkills": "技能与经济",
     "econStripTitle": "当前账号全局增益总览（根据已拥有英雄的 3技能与星级自动汇总）",
     "econTrain": "造兵速度",
@@ -4478,7 +4910,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "synS2S3": "{name} 3技能(Lv.{lv})：{fac}生命+{hp}% & 伤害+{dmg}%",
     "synS3S3": "{name} 3技能(Lv.{lv})：带兵+{cap} & 自身攻防+{stat}%",
     "synS4S3": "{name} 3技能(Lv.{lv})：自身技能伤害+{val}%",
-    "synS1GlobS3": "{name} 3技能(Lv.{lv})：{fac}攻击+{val}%",
+    "synS1GlobS3": "{name} S3 (Lv.{lv}): {troop} 防御+{def}% & 攻击+{atk}%",
     "atagSkillRoi": "技能高ROI",
     "atagTrainSkill": "造兵加速",
     "atagGatherSkill": "资源采集",
@@ -4514,8 +4946,8 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "bookPurpleLabel": "紫色技能书（A 级）",
     "bookBlueLabel": "蓝色技能书（B 级）",
     "bookCostHint": "Lv.1→20: 4,900 • Lv.20→30: 5,000 • 满级: 9,900",
-    "s3_bGathStar4": " (+20%全资源产量)",
-    "s3_bGathStar5": " (+20%全产量, +15%全采集速)",
+    "s3_bGathStar4": " • 全产量 +20%",
+    "s3_bGathStar5": " • 全产量 +20%, 全速度 +15%",
     "econCampTrain": "兵营训练 (BR/WoD/GoO)",
     "econWood": "木材 (速度 / 产量)",
     "econFood": "粮食 (速度 / 产量)",
@@ -4602,7 +5034,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "troopsAdvTitle": "进阶设置：阵营建筑与真实兵力",
     "troopsAdvSummary": "建筑 {b} • 兵力统计: {t}",
     "resSubFormations": "最优阵容",
-    "resSubAudit": "诊断与克制",
+    "resSubAudit": "养成指南与阵容诊断",
     "btnCompareAlts": "对比前 {n} 备选方案",
     "btnHideAlts": "收起对比",
     "btnViewAudit": "查看高性价比提升建议 ({n}条) →",
@@ -4622,7 +5054,91 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "btnExportSub": "将英雄、装备和兵力数据下载为 .json 备份文件",
     "btnImportTitle": "读取备份 (导入 JSON)",
     "btnImportSub": "上传已保存的 .json 文件，一键恢复所有数据",
-    "btnSaveShort": "保存 JSON"
+    "btnSaveShort": "保存 JSON",
+    "colStarsOnly": "星级",
+    "gearSortBtn": "按战力排序 ↓",
+    "gearResortBtn": "重新按战力排序 ↓",
+    "gearRarityAll": "全部品质",
+    "gearEditedBadge": "已修改",
+    "gearNewBadge": "新增",
+    "toastGearSorted": "装备已按战力重新排序。",
+    "armorModeLbl": "装备模式:",
+    "armorModeBasicShort": "穿装计算 (快捷)",
+    "armorModeAdvShort": "脱装优化 (装备页)",
+    "gearModeBasicOneLiner": "基础模式 — 游戏内保持穿戴装备直接填写英雄CP；切换“脱装优化”可开启装备页精细分配。",
+    "resSubFormationsSub": "最佳阵容搭配、装备分配与兵力配置",
+    "resSubAuditSub": "最高性价比提升建议、阵容纠错与 PvP 阵营克制",
+    "rsubSquadsBadge": "{n} 队列",
+    "upSubPlanSub": "自选箱、万能碎片与技能书最优分配方案",
+    "upSubChartSub": "战力增长百分比(%)图表与全局账号加成",
+    "upSubTableSub": "全 S / A / B 英雄碎片明细表与培养策略规则",
+    "tipLang": "切换界面语言（EN / TH / JA / MS / ZH）。",
+    "tipGuide": "打开快速指南：战力估算说明、JSON 备份教程及装备模式说明。",
+    "tipSaveLoad": "导出 .json 备份文件、读取已保存的备份，或载入示例账号体验。",
+    "tipReset": "清空当前浏览器中录入的英雄、装备与兵力数据（保留英雄头像）。",
+    "tipAdmin": "联盟管理员设置（需 PIN）：公告横幅、公式权重与英雄头像管理。",
+    "tipCalculate": "立即计算最优阵容搭配、装备分配及高性价比提升诊断。",
+    "tipTabHeroes": "第1步：勾选你拥有的英雄，填写等级、星级、真实 CP 与技能。",
+    "tipTabGear": "进阶步骤：录入所有卸下的武器与防具，自动计算前/后排最优分配。",
+    "tipTabTroops": "设置军事中心、兵营等级、阵营建筑及可选的 T6–T10 真实兵力。",
+    "tipTabResults": "查看最优队列、装备方案、备选对比与养成诊断指南。",
+    "tipTabUpgrades": "规划英雄碎片、S1/S2 自选箱与技能书的高性价比分配。",
+    "tipNavArmorMode": "切换脱装模式：关 = 穿装直接填英雄 CP；开 = 解锁装备页进行精确脱装重分配。",
+    "tipImportJson": "上传之前保存的 .json 备份文件，一键恢复所有英雄、装备与兵力。",
+    "tipSaveJson": "将当前英雄、装备与兵力下载为 .json 备份文件，方便留存或换设备使用。",
+    "tipLoadSample": "载入预设的示例账号数据，立即体验完整计算效果。",
+    "tipNextStep": "进入下一个设置步骤。",
+    "tipArmorBasic": "快捷模式：游戏内保持装备穿戴，直接填写界面显示的英雄真实 CP。",
+    "tipArmorAdv": "最精确模式：先在游戏内卸下所有装备填写裸 CP，再到装备页录入所有装备。",
+    "tipPickHeroes": "点击展开或收起英雄头像墙 — 点击任意头像即可勾选或取消拥有状态。",
+    "tipFilterFaction": "按阵营筛选英雄选择器与你的已拥有列表。",
+    "tipAddCustomHero": "手动添加尚未收录的新英雄或未来赛季英雄。",
+    "tipExpandAllDetails": "一键展开或收起所有已拥有英雄的子节点 (+/5)、专属武器与技能 (S1–S4)。",
+    "tipHeroLevel": "英雄等级 (1–175)，影响带兵上限与估算战力。",
+    "tipHeroStars": "设置星级 (0★–5★)，解锁更高技能上限（4★=Lv.20+S4满级，5★=Lv.30）与关键加成。",
+    "tipHeroCP": "填写游戏内真实英雄 CP 以获得 100% 精准排序（覆盖公式估算）。",
+    "tipHeroDetails": "展开或隐藏子节点 (+/5)、专属武器星级、技能等级 (S1–S4) 及移除按钮。",
+    "tipHeroMaxSkills": "一键将 S1、S2、S3 设为该英雄当前星级的最高上限。",
+    "tipHeroRemove": "将此英雄移出已拥有列表（随时可在上方重新点选）。",
+    "tipAddGear": "将此单件（或 4 件套）添加到装备列表最顶部。",
+    "tipQuickGearSet": "一键按此属性添加整套 4 件装备（枪、头盔、护甲、靴子）。",
+    "tipGearSlotFilter": "按部位筛选装备仓库。",
+    "tipGearRarityFilter": "按品质颜色筛选装备仓库。",
+    "tipGearSort": "按战力从高到低重新排序。编辑期间卡片位置锁定，不会乱跳。",
+    "tipGearClear": "清空仓库中的所有装备。",
+    "tipGearRarityEdit": "直接修改此装备品质，无需删除重录。",
+    "tipGearDup": "紧邻当前卡片复制一件相同装备。",
+    "tipGearDel": "删除这件装备。",
+    "tipTroopsAdv": "点击配置阵营建筑（Lv.27–29 带兵暴涨点）及可选的 T6–T10 真实兵力。",
+    "tipIncludeTroops": "开启后按实际 T6–T10 兵力计算并提示缺兵/混兵；关闭则默认满编最高解锁兵种。",
+    "tipQuickFillTroops": "填入示例 T7–T8 兵力用于测试兵力分配。",
+    "tipOptCount": "选择同时优化的队列数量（4 队列需特权卡）。",
+    "tipOptGoal": "最大战力(CP)追求面板 CP 最高；实战平衡强制前排 2 坦克 + 后排 3 输出/辅助。",
+    "tipOptStrategy": "最大化 F1 将最强英雄与装备集中给第 1 队；平衡策略兼顾 F1 与 F2。",
+    "tipOptPvP": "针对特定敌方阵营优先克制加成（WoD > BR > GoO > WoD）。",
+    "tipResFormations": "查看最优英雄组合、前后排站位、装备分配与兵种配置。",
+    "tipResAudit": "打开养成与诊断指南：最高性价比提升建议、阵容纠错与阵营克制三角。",
+    "tipCompareAlts": "展开并排对比同等资源下的备选阵容方案。",
+    "tipFragAB": "点击录入紫 A / 蓝 B 通用碎片及紫/蓝技能书（用于训练与采集加速）。",
+    "tipUpPlan": "结合你当前阵容的自选箱、通用碎片与技能书最优投入建议。",
+    "tipUpChart": "可视化阵容 CP 增长百分比图表与账号全局经济加成。",
+    "tipUpTable": "录入全 S / A / B 英雄的专属碎片并查阅实用养成规则。",
+    "tipChartNow": "显示利用当前已有碎片立刻能获得的阵容 CP 增幅。",
+    "tipChartMilestone": "对比各英雄升满 4★ / 5★ 的长期战力增幅，辅助囤货决策。",
+    "s3_aCombatUnverified": "战斗被动 (Lv.{lv} — 待游戏截图校准)",
+    "s3EstBadge": "~估算",
+    "tipS3Est": "估算数值 — 尚未根据游戏内截图进行 1:1 精确校准。",
+    "htag_maria": "荣誉殿堂 • 训练 • 4★ +5%带兵",
+    "s3_katrina_f": "燃油 +100/天 • ",
+    "s3_laura_c": " • 每日+10宝箱",
+    "s3_mia_v": " • 载具技能伤害+200%",
+    "s3_maria_c2": " • 训练消耗 -2%",
+    "s3_maria_c5": " • 训练消耗 -5%",
+    "s3_vivian_f2": " • 燃油 -2",
+    "s3_vivian_f3": " • 燃油 -2 (暴君 -4)",
+    "s3_christina_f1": " • 燃油 -2",
+    "s3_christina_f3": " • 燃油 -4",
+    "s3_vivian_f1": " • 燃油 -1"
   }
 };
 
@@ -4700,7 +5216,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       { id: 'evelyn',    name: 'Evelyn',    faction: 'GOO', rarity: 'S', season: 'S1',   role: 'Backline DPS',  ewCapType: true, factionPerHeroStat: 0.05, faction5Cap: 0.10, tags: ['4★: +5%/GoO ATK/DEF & 5/5 +10% Cap'] },
       { id: 'mia',       name: 'Mia',       faction: 'GOO', rarity: 'S', season: 'Base', role: 'Frontline DEF', selfCap4Star: 0.05, tags: ['Tank • 4★ +5% Self Cap'] },
       { id: 'chinatsu',  name: 'Chinatsu',  faction: 'GOO', rarity: 'S', season: 'Base', role: 'Backline DPS',  selfCap4Star: 0.05, tags: ['DPS • 4★ +5% Self Cap'] },
-      { id: 'maria',     name: 'Maria',     faction: 'GOO', rarity: 'A', season: 'Base', role: 'Backline SUP',  hohCapHero: true, tags: ['HoH Cap Hero • A-Tier SUP'] },
+      { id: 'maria',     name: 'Maria',     faction: 'GOO', rarity: 'A', season: 'Base', role: 'Backline SUP',  hohCapHero: true, selfCap4Star: 0.05, tags: ['HoH Cap • Train • 4★ +5% Cap'] },
       { id: 'elizabeth', name: 'Elizabeth', faction: 'GOO', rarity: 'A', season: 'Base', role: 'Frontline DEF', factionDef: 0.10, tags: ['+10% GoO DEF'] },
       { id: 'leah',      name: 'Leah',      faction: 'GOO', rarity: 'A', season: 'Base', role: 'Backline DPS',  factionAtk: 0.10, tags: ['+10% GoO ATK'] },
       { id: 'william',   name: 'William',   faction: 'GOO', rarity: 'B', season: 'Base', role: 'Frontline DEF', factionDef: 0.05, tags: ['+5% GoO DEF • Train'] },
@@ -4766,6 +5282,11 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       activeTab: 'heroes',
       heroFactionFilter: 'ALL',
       gearSlotFilter: 'ALL',
+      gearRarityFilter: 'ALL',
+      gearOrderIds: [],
+      gearOrderDirty: false,
+      gearEditedIds: new Set(),
+      gearNewIds: new Set(),
       auditCategoryFilter: 'ALL',
       fragPoolFilter: 'ALL',
       fragChartMode: 'now',
@@ -4816,6 +5337,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       if (h.id === 'sophia') return t('htag_sophia');
       if (h.id === 'laura') return t('htag_laura');
       if (h.id === 'amelia') return t('htag_amelia');
+      if (h.id === 'maria') return t('htag_maria');
       if (h.selfCap4Star) return h.role === 'Frontline DEF' ? t('htag_tankSelf') : t('htag_dpsSelf');
       if (h.hohCapHero) return h.role === 'Backline SUP' ? t('htag_hohSup') : t('htag_hohDps');
       if (h.factionDef === 0.10) return t('htag_fDef10', { code: FACTIONS[h.faction].code });
@@ -5361,7 +5883,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       const s13Sum = Array.isArray(hero.skills)
         ? [0, 1, 2].reduce((a, idx) => a + clampInt(hero.skills[idx], 1, sCap, 1), 0)
         : 3;
-      const skillSum = s13Sum + (st >= 4 ? 30 : 0);
+      const skillSum = s13Sum + (isHeroS4Unlocked(hero, st, lvl) ? 30 : 0);
       const skillCP = (42000 + (skillSum / 120) * 252240) * (0.45 + 0.55 * (effStars / 5));
 
       const baseCP = (levelCP + starCP + skillCP) * rarityScale * seasonMult;
@@ -5383,6 +5905,13 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
 
     function getHeroSkillCap(stars) {
       return SKILL_CAP_BY_STAR[clampInt(stars, 0, 5, 0)] || 1;
+    }
+
+    // Verified from in-game screenshots: S4 Exclusive Talent unlocks at Hero Lv.50 AND 4★
+    function isHeroS4Unlocked(hero, overrideStars = null, overrideLevel = null) {
+      const st = overrideStars !== null ? clampInt(overrideStars, 0, 5, 0) : clampInt(hero.stars, 0, 5, 0);
+      const lv = overrideLevel !== null ? clampInt(overrideLevel, 1, 175, 1) : clampInt(hero.level, 1, 175, 1);
+      return st >= 4 && lv >= 50;
     }
 
     // Verified Last Z Skill Book Cost per level (same for Orange S / Purple A / Blue B):
@@ -5421,12 +5950,17 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       const sk = Array.isArray(overrideSkills) ? overrideSkills : (Array.isArray(hero.skills) ? hero.skills : [1, 1, 1, 0]);
       const cap = getHeroSkillCap(st);
       const s13Sum = [0, 1, 2].reduce((a, idx) => a + clampInt(sk[idx], 1, cap, 1), 0);
-      const skillSum = s13Sum + (st >= 4 ? 30 : 0);
+      const hasS4 = overrideStars !== null ? (st >= 4) : isHeroS4Unlocked(hero, st);
+      const skillSum = s13Sum + (hasS4 ? 30 : 0);
       const skillCP = (42000 + (skillSum / 120) * 252240) * (0.45 + 0.55 * (effStars / 5));
       return Math.round(skillCP * rarityScale * seasonMult);
     }
 
     // Complete 36-hero S3 live value & bonus engine (Combat + Training + Gathering + Economy)
+    // 27 of 36 heroes 1:1 screenshot-verified (all Base S, S1 Cap, S1 Global, all 9 A-Class, all 6 B-Class).
+    // Only the 9 unowned S2/S3/S4 seasonal heroes remain flagged verified:false (~Est.).
+    // Verified Last Z rule: the green S3 number already includes matching-stat star passives;
+    // separate-stat star passives (e.g. Gatherers' 4★ +20% All Yield & 5★ +15% All Speed) stack separately.
     function getHeroS3Details(hero, overrideLv = null, overrideStars = null) {
       const st = overrideStars !== null ? clampInt(overrideStars, 0, 5, 0) : clampInt(hero.stars, 0, 5, 0);
       const cap = getHeroSkillCap(st);
@@ -5434,210 +5968,268 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       const lv = clampInt(rawLv, 1, cap, 1);
       const id = hero.id;
       const fMeta = FACTIONS[hero.faction] || FACTIONS.BR;
+      const isLiveCheck = (overrideLv === null && overrideStars === null);
+      const lockedByLevel = isLiveCheck && clampInt(hero.level, 1, 175, 1) < 30;
+      const lin = (v1, v30) => v1 + ((lv - 1) / 29) * (v30 - v1);
 
-      // 1. S1 Cap Trio: Oliveira / Scarlett / Evelyn (Global Camp Train Speed + Star Combat DEF/ATK)
+      function wrapLocked(obj) {
+        if (!lockedByLevel) return obj;
+        return {
+          ...obj,
+          lockedByLevel: true,
+          trainSpd: 0, starDef: 0, starAtk: 0, allTroops: false,
+          defPct: 0, atkPct: 0, hpPct: 0, dmgPct: 0, capFlat: 0, selfStat: 0, skillDmg: 0,
+          buildSpd: 0, freeMin: 0, resSpd: 0, duelBonus: 0,
+          baseSpd: 0, baseYld: 0, gatherSpd: 0, gatherYld: 0, starAllSpd: 0, starAllYld: 0,
+          statFlat: 0,
+          text: t('s3LockedLvl')
+        };
+      }
+
+      // 1. S1 Cap Trio: Oliveira / Scarlett / Evelyn — VERIFIED 1:1
+      // Screenshots: Evelyn 1★ Lv.5 = 44.1->45.2%, Oliveira/Scarlett 4★ Lv.20 = 59.7->60.7%
+      // Base Lv.1->30: 20%->50% + 1★ (+20%) = 40%->70%. 2★ +10% DEF | 3★ -5% RSS | 4★ +10% ATK | 5★ All Units
       if (hero.ewCapType || ['oliveira', 'scarlett', 'evelyn'].includes(id)) {
-        const trainSpd = Number((20 + ((lv - 1) / 29) * 50).toFixed(1)); // 20% -> 70%
+        const starTrain = st >= 1 ? 20 : 0;
+        const trainSpd = Number((lin(20, 50) + starTrain).toFixed(1));
         const starDef = st >= 2 ? 0.10 : 0;
         const starAtk = st >= 4 ? 0.10 : 0;
         const allTroops = st >= 5;
         const sbKey = st >= 5 ? 's3_s1cap_sb5' : st >= 4 ? 's3_s1cap_sb4' : st >= 3 ? 's3_s1cap_sb3' : st >= 2 ? 's3_s1cap_sb2' : 's3_s1cap_sb0';
         const sbText = t(sbKey);
-        return {
-          cat: 'train', isCombatToo: true, scope: 'global', lv, cap,
+        return wrapLocked({
+          cat: 'train', isCombatToo: true, scope: 'global', verified: true, lv, cap,
           trainSpd, starDef, starAtk, allTroops,
           starBonusText: sbText,
           text: t('s3_s1cap', { troop: tfTroop(hero.faction), val: trainSpd, starBonus: sbText })
-        };
+        });
       }
 
-      // 2. S1 Global Trio: Selena / Nyx / Sakura (March Faction ATK 5% -> 15% + S4 Global 10% DMG)
+      // 2. S1 Global Trio: Selena / Nyx / Sakura — VERIFIED 1:1
+      // Screenshots: Sakura 0★ Lv.1 = 15->16%, Nyx 3★ Lv.15 = 29.5->30.5%, Selena 4★ Lv.20 = 34.7->35.7%
+      // March Faction Troop DEF: 15%->45% (Lv.1->30); Star Passives: Faction ATK +5/+5/+10/+10/+15% (cum: 0/5/10/20/30/45%)
       if (hero.globalFactionDmg || ['selena', 'nyx', 'sakura'].includes(id)) {
-        const atkPct = Number((5 + ((lv - 1) / 29) * 10).toFixed(1));
-        return {
-          cat: 'combat', scope: 'march', lv, cap,
-          atkPct,
-          starBonusText: st >= 4 ? `S4 Global +10% ${tfTroop(hero.faction)} DMG` : '',
-          text: t('s3_s1glob', { fac: tfFaction(hero.faction), val: atkPct })
-        };
+        const defPct = Number(lin(15, 45).toFixed(1));
+        const starAtkCum = [0, 5, 10, 20, 30, 45];
+        const atkPct = starAtkCum[st] || 0;
+        return wrapLocked({
+          cat: 'combat', scope: 'march', verified: true, lv, cap,
+          defPct, atkPct,
+          starBonusText: st >= 4 ? `+${atkPct}% ${tfTroop(hero.faction)} ATK • S4 Global +10% DMG` : `+${atkPct}% ${tfTroop(hero.faction)} ATK`,
+          text: t('s3_s1glob', { troop: tfTroop(hero.faction), def: defPct, atk: atkPct })
+        });
       }
 
-      // 3. S2 Tank Trio: Bella / Alma / Harleyna (March Faction HP 5% -> 15% + Star DMG +2/+5/+10/+15/+25%)
+      // 3. S2 Tank Trio: Bella / Alma / Harleyna [~Est. — awaiting screenshot]
       if (hero.faction5HP || ['bella', 'alma', 'harleyna'].includes(id)) {
-        const hpPct = Number((5 + ((lv - 1) / 29) * 10).toFixed(1));
+        const hpPct = Number(lin(5, 15).toFixed(1));
         const starDmgTable = [0, 2, 5, 10, 15, 25];
         const dmgPct = starDmgTable[st] || 0;
-        return {
-          cat: 'combat', scope: 'march', lv, cap,
+        return wrapLocked({
+          cat: 'combat', scope: 'march', verified: false, lv, cap,
           hpPct, dmgPct,
           starBonusText: `+${dmgPct}% ${fMeta.code} DMG`,
           text: t('s3_s2tank', { fac: tfFaction(hero.faction), hp: hpPct, dmg: dmgPct })
-        };
+        });
       }
 
-      // 4. S3 DPS Trio: Licia / Liliana / Dodomeki (March Flat Troop Cap +30 -> +90 + Star Self ATK/DEF up to +20%)
+      // 4. S3 DPS Trio: Licia / Liliana / Dodomeki [~Est. — awaiting screenshot]
       if (hero.capFlatByStar || ['licia', 'liliana', 'dodomeki'].includes(id)) {
-        const capFlat = Math.round(30 + ((lv - 1) / 29) * 60);
+        const flatTable = hero.capFlatByStar || { 3: 30, 4: 60, 5: 90 };
+        const capFlat = flatTable[st] || 0;
         const selfStatTable = [0, 2, 5, 10, 15, 20];
         const selfStat = selfStatTable[st] || 0;
-        return {
-          cat: 'combat', scope: 'march', lv, cap,
+        return wrapLocked({
+          cat: 'combat', scope: 'march', verified: false, lv, cap,
           capFlat, selfStat,
           starBonusText: `+${selfStat}% Self ATK/DEF`,
           text: t('s3_s3dps', { cap: capFlat, stat: selfStat })
-        };
+        });
       }
 
-      // 5. S4 DPS Trio: Yu Chan / Queenie / Amber (March Self Skill DMG 5% -> 25% + Star Bonus)
+      // 5. S4 DPS Trio: Yu Chan / Queenie / Amber [~Est. — awaiting screenshot]
       if (hero.s4Counter || ['yu_chan', 'queenie', 'amber'].includes(id)) {
         const starBonus = st >= 5 ? 10 : st >= 3 ? 5 : 0;
-        const skillDmg = Number((5 + ((lv - 1) / 29) * 20 + starBonus).toFixed(1));
-        return {
-          cat: 'combat', scope: 'march', lv, cap,
+        const skillDmg = Number((lin(5, 25) + starBonus).toFixed(1));
+        return wrapLocked({
+          cat: 'combat', scope: 'march', verified: false, lv, cap,
           skillDmg,
           starBonusText: starBonus ? `+${starBonus}% Skill DMG` : '',
           text: t('s3_s4dps', { val: skillDmg })
-        };
+        });
       }
 
-      // 6. Base S Economy / Growth Heroes
+      // 6. Base S Economy / Growth Heroes — ALL 6 VERIFIED 1:1
+      // Sophia (3★ Lv.15: Free 90m, Build Spd 29.7->30.3%): Free = 15 + 1★(15) + 3★(60); Spd = 10->30 + 2★(10); 4★ -5% RSS, 5★ -10% RSS (-15% total)
       if (id === 'sophia') {
-        const spd = Number((10 + ((lv - 1) / 29) * 30).toFixed(1));
-        const freeMin = Math.round(15 + ((lv - 1) / 29) * 45);
+        const spd = Number((lin(10, 30) + (st >= 2 ? 10 : 0)).toFixed(1));
+        const freeMin = 15 + (st >= 1 ? 15 : 0) + (st >= 3 ? 60 : 0);
         const costTxt = st >= 5 ? t('s3_sophia_c5') : st >= 4 ? t('s3_sophia_c4') : '';
-        return {
-          cat: 'economy', scope: 'global', lv, cap,
+        return wrapLocked({
+          cat: 'economy', scope: 'global', verified: true, lv, cap,
           buildSpd: spd, freeMin,
-          starBonusText: st >= 5 ? '-10% Build RSS' : st >= 4 ? '-5% Build RSS' : '',
+          starBonusText: st >= 5 ? '-15% Build RSS' : st >= 4 ? '-5% Build RSS' : st >= 3 ? 'Free +60m' : st >= 2 ? '+10% Build Spd' : st >= 1 ? 'Free +15m' : '',
           text: t('s3_sophia', { spd, min: freeMin, cost: costTxt })
-        };
+        });
       }
+      // Amelia (2★ Lv.10: Free 30m, Research Spd 26.2->26.9%): Exact mirror of Sophia for Research
       if (id === 'amelia') {
-        const spd = Number((10 + ((lv - 1) / 29) * 30).toFixed(1));
-        const freeMin = Math.round(15 + ((lv - 1) / 29) * 75);
-        const rssPct = st >= 5 ? 15 : st >= 4 ? 10 : st >= 3 ? 5 : 0;
+        const spd = Number((lin(10, 30) + (st >= 2 ? 10 : 0)).toFixed(1));
+        const freeMin = 15 + (st >= 1 ? 15 : 0) + (st >= 3 ? 60 : 0);
+        const rssPct = st >= 5 ? 15 : st >= 4 ? 5 : 0;
         const costTxt = rssPct > 0 ? t('s3_amelia_c', { pct: rssPct }) : '';
-        return {
-          cat: 'economy', scope: 'global', lv, cap,
+        return wrapLocked({
+          cat: 'economy', scope: 'global', verified: true, lv, cap,
           resSpd: spd, freeMin,
-          starBonusText: rssPct > 0 ? `-${rssPct}% Research RSS` : '',
+          starBonusText: rssPct > 0 ? `-${rssPct}% Research RSS` : st >= 3 ? 'Free +60m' : st >= 2 ? '+10% Research Spd' : st >= 1 ? 'Free +15m' : '',
           text: t('s3_amelia', { spd, min: freeMin, cost: costTxt })
-        };
+        });
       }
+      // Katrina (4★ Lv.20: Idle EXP 33.1->33.8%): Base 10->30% + 2★(+5) + 3★(+5) + 5★(+10); 1★ +100 Fuel/d; 4★ +10% Fuel Rec
       if (id === 'katrina') {
-        const exp = Number((5 + ((lv - 1) / 29) * 15).toFixed(1));
+        const starExp = (st >= 2 ? 5 : 0) + (st >= 3 ? 5 : 0) + (st >= 5 ? 10 : 0);
+        const exp = Number((lin(10, 30) + starExp).toFixed(1));
+        const fuelTxt = st >= 1 ? t('s3_katrina_f') : '';
         const recTxt = st >= 4 ? t('s3_katrina_r') : '';
-        return {
-          cat: 'economy', scope: 'global', lv, cap,
-          starBonusText: st >= 4 ? '+10% Fuel Rec' : '',
-          text: t('s3_katrina', { exp, rec: recTxt })
-        };
+        return wrapLocked({
+          cat: 'economy', scope: 'global', verified: true, lv, cap,
+          starBonusText: st >= 5 ? '+10% Idle EXP' : st >= 4 ? '+10% Fuel Rec' : st >= 2 ? `+${starExp}% Idle EXP` : st >= 1 ? '+100 Fuel/d' : '',
+          text: t('s3_katrina', { fuel: fuelTxt, exp, rec: recTxt })
+        });
       }
+      // Laura (2★ Lv.10: Free 10 Radar, Radar EXP 26.2->26.9%): Free = 5 + 1★(5) + 4★(10); EXP = 10->30 + 2★(10) + 3★(10); 5★ +10 Chests/d
       if (id === 'laura') {
-        const exp = Number((10 + ((lv - 1) / 29) * 20).toFixed(1));
-        return {
-          cat: 'economy', scope: 'global', lv, cap,
-          starBonusText: '',
-          text: t('s3_laura', { exp })
-        };
+        const radar = 5 + (st >= 1 ? 5 : 0) + (st >= 4 ? 10 : 0);
+        const starExp = (st >= 2 ? 10 : 0) + (st >= 3 ? 10 : 0);
+        const exp = Number((lin(10, 30) + starExp).toFixed(1));
+        const chestTxt = st >= 5 ? t('s3_laura_c') : '';
+        return wrapLocked({
+          cat: 'economy', scope: 'global', verified: true, lv, cap,
+          starBonusText: st >= 5 ? '+10 Chests/d' : st >= 4 ? '+10 Free Radar' : st >= 3 ? '+20% Radar EXP' : st >= 2 ? '+10% Radar EXP' : st >= 1 ? '+5 Free Radar' : '',
+          text: t('s3_laura', { radar, exp, chest: chestTxt })
+        });
       }
+      // Mia (2★ Lv.10: 300 BP, Veh EXP 13.1->13.4%): BP = 200 + 1★(100) + 3★(200); EXP = 5->15 + 2★(5) + 4★(10); 5★ +200% Veh Skill DMG
       if (id === 'mia') {
-        const bp = Math.round(200 + ((lv - 1) / 29) * 300);
-        const exp = Number((5 + ((lv - 1) / 29) * 25).toFixed(1));
-        return {
-          cat: 'economy', scope: 'global', lv, cap,
-          starBonusText: st >= 5 ? '+200% Veh Skill DMG' : '',
-          text: t('s3_mia', { bp, exp })
-        };
+        const bp = 200 + (st >= 1 ? 100 : 0) + (st >= 3 ? 200 : 0);
+        const starExp = (st >= 2 ? 5 : 0) + (st >= 4 ? 10 : 0);
+        const exp = Number((lin(5, 15) + starExp).toFixed(1));
+        const vehTxt = st >= 5 ? t('s3_mia_v') : '';
+        return wrapLocked({
+          cat: 'economy', scope: 'global', verified: true, lv, cap,
+          starBonusText: st >= 5 ? '+200% Veh Skill DMG' : st >= 4 ? '+15% Veh EXP' : st >= 3 ? '+200 Mod BP/d' : st >= 2 ? '+5% Veh EXP' : st >= 1 ? '+100 Mod BP/d' : '',
+          text: t('s3_mia', { bp, exp, veh: vehTxt })
+        });
       }
+      // Chinatsu (1★ Lv.5: Duel Pts 8.4->8.7%): Base 5->15% + Stars [0, 2, 5, 8, 13, 20] -> 5★ Lv.30 = 35.0%
       if (id === 'chinatsu') {
-        const duel = Number((5 + ((lv - 1) / 29) * 30).toFixed(1));
-        return {
-          cat: 'economy', scope: 'global', lv, cap,
+        const starDuel = [0, 2, 5, 8, 13, 20];
+        const duel = Number((lin(5, 15) + (starDuel[st] || 0)).toFixed(1));
+        return wrapLocked({
+          cat: 'economy', scope: 'global', verified: true, lv, cap,
           duelBonus: duel,
-          starBonusText: '',
+          starBonusText: st > 0 ? `+${starDuel[st]}% Duel Pts` : '',
           text: t('s3_chinatsu', { val: duel })
-        };
+        });
       }
 
-      // 7. A-Class Specialized Heroes
+      // 7. A-Class Specialized Heroes — ALL 3 VERIFIED 1:1
+      // Maria (5★ Lv.20: 44.8->45.3%): Base 10->25% + 1★(5) + 3★(10) + 4★(10) -> 5★ Lv.30 = 50%; 2★ -2% RSS, 5★ -3% RSS (-5% total)
       if (id === 'maria') {
-        const trainSpd = Number((10 + ((lv - 1) / 29) * 40).toFixed(1));
-        return {
-          cat: 'train', scope: 'global', lv, cap,
+        const starTrain = (st >= 1 ? 5 : 0) + (st >= 3 ? 10 : 0) + (st >= 4 ? 10 : 0);
+        const trainSpd = Number((lin(10, 25) + starTrain).toFixed(1));
+        const costTxt = st >= 5 ? t('s3_maria_c5') : st >= 2 ? t('s3_maria_c2') : '';
+        return wrapLocked({
+          cat: 'train', scope: 'global', verified: true, lv, cap,
           trainSpd,
-          starBonusText: '',
-          text: t('s3_maria', { val: trainSpd })
-        };
+          starBonusText: st >= 5 ? '-5% Train RSS' : st >= 4 ? '+25% Train Spd' : st >= 3 ? '+15% Train Spd' : st >= 2 ? '-2% Train RSS' : st >= 1 ? '+5% Train Spd' : '',
+          text: t('s3_maria', { val: trainSpd, cost: costTxt })
+        });
       }
+      // Vivian (5★ Lv.30: 30%): Base 5->20% + 4★(+10%); 1★ Fuel -1, 2★ Fuel -1 (-2 total), 3★ Boomer -2 (-4 total), 5★ Global Effect
       if (id === 'vivian') {
-        const dmg = Number((5 + ((lv - 1) / 29) * 25).toFixed(1));
-        return {
-          cat: 'economy', scope: st >= 5 ? 'global' : 'march', lv, cap,
-          starBonusText: st >= 5 ? 'Global Active' : '',
-          text: t('s3_vivian', { val: dmg })
-        };
+        const dmg = Number((lin(5, 20) + (st >= 4 ? 10 : 0)).toFixed(1));
+        const fuelTxt = st >= 3 ? t('s3_vivian_f3') : st >= 2 ? t('s3_vivian_f2') : st >= 1 ? t('s3_vivian_f1') : '';
+        return wrapLocked({
+          cat: 'economy', scope: st >= 5 ? 'global' : 'march', verified: true, lv, cap,
+          starBonusText: st >= 5 ? 'Global Active' : st >= 4 ? '+10% Creep DMG' : st >= 3 ? 'Boomer Fuel -4' : st >= 2 ? 'Fuel -2' : st >= 1 ? 'Fuel -1' : '',
+          text: t('s3_vivian', { val: dmg, fuel: fuelTxt })
+        });
       }
+      // Christina (3★ Lv.5: 27.8->28.4s): Base 10->30s + 2★(15) + 4★(15) + 5★(30) -> 5★ Lv.30 = 90s; 1★ Fuel -2, 3★ Fuel -2 (-4 total); S4 (4★ Lv.50) makes it Global
       if (id === 'christina') {
-        const sec = Math.round(10 + ((lv - 1) / 29) * 80);
-        return {
-          cat: 'economy', scope: 'march', lv, cap,
-          starBonusText: '',
-          text: t('s3_christina', { sec })
-        };
+        const starSec = (st >= 2 ? 15 : 0) + (st >= 4 ? 15 : 0) + (st >= 5 ? 30 : 0);
+        const sec = Number((lin(10, 30) + starSec).toFixed(1));
+        const fuelTxt = st >= 3 ? t('s3_christina_f3') : st >= 1 ? t('s3_christina_f1') : '';
+        const isGlobal = isLiveCheck ? isHeroS4Unlocked(hero, st) : st >= 4;
+        return wrapLocked({
+          cat: 'economy', scope: isGlobal ? 'global' : 'march', verified: true, lv, cap,
+          starBonusText: st >= 5 ? '-60s Siege (Global)' : st >= 4 ? 'Global Effect & -30s' : st >= 3 ? 'Fuel -4' : st >= 2 ? '-15s Siege' : st >= 1 ? 'Fuel -2' : '',
+          text: t('s3_christina', { sec, fuel: fuelTxt })
+        });
       }
 
-      // 8. B-Class Verified Unit Training Trio: Audrey / Angelina / William (Well Training — Global)
+      // 8. B-Class VERIFIED 1:1 Unit Training Trio: Audrey / Angelina / William (Well Training — Global)
       // Verified from in-game screenshots: 4★ Lv.20 = +21.6%, 5★ Lv.26 = +28.6%, 5★ Lv.30 = +30.0%
       if (['audrey', 'angelina', 'william'].includes(id)) {
         const starTrainTable = [0, 2, 4, 7, 10, 15];
         const lvlVal = 5.0 + (lv / 30) * 10.0;
         const trainSpd = Number((Math.floor((lvlVal + (starTrainTable[st] || 0)) * 10) / 10).toFixed(1));
-        return {
-          cat: 'train', scope: 'global', lv, cap,
+        return wrapLocked({
+          cat: 'train', scope: 'global', verified: true, lv, cap,
           trainSpd,
           starBonusText: st < 5 ? `+${[2,2,3,3,5][st]}% Train` : '+15% Train (MAX)',
           text: t('s3_bTrain', { val: trainSpd })
-        };
+        });
       }
 
-      // 9. B-Class Verified Gathering Master Trio: Giselle (Wood) / Natalie (Food) / Athena (Electricity)
-      // Verified from in-game screenshots:
-      // Base Lv.1->30: Speed 25.0%->45.0% (Lv15=34.7%, Lv20=38.1%, Lv30=45.0%), Yield 16.0%->30.0% (Lv15=22.8%, Lv20=25.2%, Lv30=30.0%)
-      // Star Passives (separate global buffs): 1★ +3% spec Spd | 2★ +15% spec Yld | 3★ +6% spec Spd | 4★ +20% ALL Resource Yield | 5★ +15% ALL Gathering Speed
+      // 9. B-Class VERIFIED 1:1 Gathering Master Trio: Giselle (Wood) / Natalie (Food) / Athena (Electricity)
+      // Verified on BOTH Athena (4★ Lv.15: 34.7->35.3% Spd, 22.8->23.2% Yld) AND Giselle (5★ Lv.30: 45% Spd, 30% Yld):
+      // In-game specific Speed = Base 16->36% + 1★(+3%) + 3★(+6%) -> 25->45% at 3★+
+      // In-game specific Yield = Base 1->15% + 2★(+15%) -> 16->30% at 2★+
+      // Separate ALL-resource global buffs (NOT folded into top green text): 4★ +20% All Yield, 5★ +15% All Speed
       if (['giselle', 'natalie', 'athena'].includes(id)) {
-        const baseSpd = Number((25 + ((lv - 1) / 29) * 20).toFixed(1));
-        const baseYld = Number((16 + ((lv - 1) / 29) * 14).toFixed(1));
         const starSpecSpd = (st >= 1 ? 3 : 0) + (st >= 3 ? 6 : 0);
         const starSpecYld = st >= 2 ? 15 : 0;
+        const gatherSpd = Number((lin(16, 36) + starSpecSpd).toFixed(1));
+        const gatherYld = Number((lin(1, 15) + starSpecYld).toFixed(1));
         const starAllYld = st >= 4 ? 20 : 0;
         const starAllSpd = st >= 5 ? 15 : 0;
-        const totalSpecSpd = Number((baseSpd + starSpecSpd).toFixed(1));
-        const totalSpecYld = Number((baseYld + starSpecYld).toFixed(1));
         const gType = id === 'giselle' ? 'wood' : id === 'natalie' ? 'food' : 'elec';
         const gKey = id === 'giselle' ? 's3_bWood' : id === 'natalie' ? 's3_bFood' : 's3_bElec';
         const starStr = st >= 5 ? t('s3_bGathStar5') : st >= 4 ? t('s3_bGathStar4') : '';
         const starBonusText = st >= 5 ? '+15% ALL Gathering Speed' : st >= 4 ? '+20% ALL Resource Yield' : st >= 3 ? '+6% Spec Speed' : st >= 2 ? '+15% Spec Yield' : st >= 1 ? '+3% Spec Speed' : '';
-        return {
-          cat: 'gather', scope: 'global', lv, cap,
+        return wrapLocked({
+          cat: 'gather', scope: 'global', verified: true, lv, cap,
           gatherType: gType,
-          baseSpd, baseYld,
-          gatherSpd: totalSpecSpd, gatherYld: totalSpecYld,
+          gatherSpd, gatherYld,
           starAllSpd, starAllYld,
           starBonusText,
-          text: t(gKey, { spd: totalSpecSpd, yld: totalSpecYld, star: starStr })
-        };
+          text: t(gKey, { spd: gatherSpd, yld: gatherYld, star: starStr })
+        });
       }
 
-      // 10. Remaining A-Class Combat Heroes (Miranda, Isabella, Elizabeth, Ava, Fiona, Leah) & Custom Heroes
-      const flatVal = Math.round(200 + ((lv - 1) / 29) * 1200);
-      const isDef = hero.role === 'Frontline DEF' || Boolean(hero.factionDef);
-      return {
-        cat: 'combat', scope: 'global', lv, cap,
-        statFlat: flatVal,
+      // 10. A-Class Combat Heroes — ALL 6 VERIFIED 1:1 (Miranda, Isabella, Elizabeth = Defense Expert; Ava, Fiona, Leah = Attack Expert)
+      // Verified across all 6 screenshots: Base 200->700 (Lv.1->30) + Stars [0, 50, 100, 200, 400, 700] -> 5★ Lv.30 = 1,400 (Global Effect)
+      if (['miranda', 'isabella', 'elizabeth', 'ava', 'fiona', 'leah'].includes(id)) {
+        const starFlat = [0, 50, 100, 200, 400, 700];
+        const flatVal = Number((lin(200, 700) + (starFlat[st] || 0)).toFixed(1));
+        const flatStr = Number.isInteger(flatVal) ? formatNumber(flatVal) : flatVal.toFixed(1);
+        const isDef = ['miranda', 'isabella', 'elizabeth'].includes(id);
+        return wrapLocked({
+          cat: 'combat', scope: 'global', verified: true, lv, cap,
+          statFlat: flatVal,
+          starBonusText: st > 0 ? `+${starFlat[st]} Self ${isDef ? 'DEF' : 'ATK'}` : '',
+          text: isDef ? t('s3_aDef', { val: flatStr }) : t('s3_aAtk', { val: flatStr })
+        });
+      }
+
+      // 11. Custom / Future User-Added Heroes
+      return wrapLocked({
+        cat: 'combat', scope: 'march', verified: false, isPlaceholder: true, lv, cap,
         starBonusText: '',
-        text: isDef ? t('s3_aDef', { val: formatNumber(flatVal) }) : t('s3_aAtk', { val: formatNumber(flatVal) })
-      };
+        text: t('s3_aCombatUnverified', { lv })
+      });
     }
 
     function calcAccountEconomyBuffs(ownedHeroes) {
@@ -5755,8 +6347,8 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
         : HERO_STAR_TROOP_CAP[5];
       const bldCap = calcBuildingCapBonus(state.buildings[hero.faction]);
       const baseCap = lvlCap + starCap + bldCap;
-      const selfSkillBonus = (hero.selfCap4Star && st >= 4) ? baseCap * hero.selfCap4Star : 0;
-      // S3 heroes (Licia / Liliana / Dodomeki) 3rd skill scales +30 (Lv.1) -> +90 (Lv.30) flat troop capacity
+      const selfSkillBonus = (hero.selfCap4Star && isHeroS4Unlocked(hero, st, lvl)) ? baseCap * hero.selfCap4Star : 0;
+      // S3 heroes (Licia / Liliana / Dodomeki) flat troop capacity by star (3★:+30, 4★:+60, 5★:+90; requires Lv.30+)
       let flatSkillBonus = 0;
       if (hero.capFlatByStar) {
         const s3d = getHeroS3Details(hero);
@@ -6012,16 +6604,22 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       const synergies = [];
       const warnings = [];
 
-      // 1. Exact In-Game Faction Buff: 5/5 = 115% (+15%), 4/5 = 110% (+10%), 3/5 = 105% (+5%)
+      // 1. Exact In-Game Faction Bonus (verified from Faction Bonus popup):
+      //    5/5 = 115% (+15%) | 4/5 = 110% (+10%) | 3+2 = 107% (+7%) | 3/5 (3+1+1) = 105% (+5%)
+      const secEntry = matchCount === 3 ? Object.entries(factionCounts).find(([k, v]) => k !== domFaction && v === 2) : null;
+      const isThreeTwo = Boolean(secEntry);
       const f5Stat = (Number(ADMIN_CONFIG.faction5StatPct) || 15) / 100;
       const factionStatBonus = matchCount === 5 ? f5Stat
-        : matchCount === 4 ? f5Stat * (2 / 3)
-        : matchCount === 3 ? f5Stat * (1 / 3)
+        : matchCount === 4 ? f5Stat * (10 / 15)
+        : isThreeTwo ? f5Stat * (7 / 15)
+        : matchCount === 3 ? f5Stat * (5 / 15)
         : 0;
       const factionBuffMult = 1 + factionStatBonus;
 
       if (matchCount === 5) {
         synergies.push({ label: `5/5 ${tfFaction(domFaction)}: ${Math.round(factionBuffMult * 100)}% (+${Math.round(factionStatBonus * 100)}%)`, type: 'faction' });
+      } else if (isThreeTwo) {
+        synergies.push({ label: `3+2 ${FACTIONS[domFaction].code}/${FACTIONS[secEntry[0]].code}: ${Math.round(factionBuffMult * 100)}% (+${Math.round(factionStatBonus * 100)}%)`, type: 'partial' });
       } else if (matchCount >= 3) {
         synergies.push({ label: `${matchCount}/5 ${tfFaction(domFaction)}: ${Math.round(factionBuffMult * 100)}% (+${Math.round(factionStatBonus * 100)}%)`, type: 'partial' });
       }
@@ -6040,8 +6638,10 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
         // Active S1 & S2 level combat contribution (scales continuously from Lv.1 to Lv.30)
         s12ActiveBonus += ((s1Lv + s2Lv - 2) / 58) * (h.rarity === 'S' ? 0.032 : h.rarity === 'A' ? 0.018 : 0.010);
 
-        // S1 Cap Trio (Oliveira/Scarlett/Evelyn): S3 star combat passives are GLOBAL (handled below across allOwnedHeroes); S4 applies in squad
-        if (h.factionPerHeroStat && h.stars >= 4) {
+        const hasS4 = isHeroS4Unlocked(h);
+
+        // S1 Cap Trio (Oliveira/Scarlett/Evelyn): S3 star combat passives are GLOBAL (handled below across allOwnedHeroes); S4 applies in squad (4★ Lv.50+)
+        if (h.factionPerHeroStat && hasS4) {
           const cnt = factionCounts[h.faction] || 0;
           const perHeroPct = cnt * h.factionPerHeroStat;
           tacticalAtkBonus += perHeroPct;
@@ -6053,50 +6653,55 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
             synergies.push({ label: t('synS1CapN', { name: h.name, st: h.stars, cnt, pct: Math.round(perHeroPct * 100) }), type: 'skill' });
           }
         }
-        // S1 Global Trio (Selena/Nyx/Sakura): S3 March Faction ATK scales by S3 Lv (5%->15%)
-        if (h.marchFactionAtk && h.faction === domFaction) {
-          const mAtk = (s3d.atkPct || 5) / 100;
-          tacticalAtkBonus += mAtk;
-          if (s3d.lv >= 10) {
-            synergies.push({ label: t('synS1GlobS3', { name: h.name, lv: s3d.lv, val: s3d.atkPct, fac: FACTIONS[h.faction].code }), type: 'skill' });
-          }
+        // S1 Global Trio (Selena/Nyx/Sakura): S3 March Faction Troop DEF (15->45%) + Star ATK (0->45%), Lv.30+
+        if (h.marchFactionAtk && h.faction === domFaction && !s3d.lockedByLevel) {
+          tacticalDefBonus += (s3d.defPct || 0) / 100;
+          tacticalAtkBonus += (s3d.atkPct || 0) / 100;
+          synergies.push({ label: t('synS1GlobS3', { name: h.name, lv: s3d.lv, def: s3d.defPct, atk: s3d.atkPct, troop: tfTroop(h.faction) }), type: 'skill' });
         }
-        // S2 Tank Trio (Bella/Alma/Harleyna): S3 March HP (5%->15%) + Star DMG (up to +25%) + S4 5/5 HP
+        // S2 Tank Trio (Bella/Alma/Harleyna): S3 March HP + Star DMG (Lv.30+) & S4 5/5 HP (4★ Lv.50+)
         if (h.faction5HP) {
-          if (h.faction === domFaction) {
-            skillHpBonus += (s3d.hpPct || 5) / 100;
+          if (h.faction === domFaction && !s3d.lockedByLevel) {
+            skillHpBonus += (s3d.hpPct || 0) / 100;
             tacticalAtkBonus += (s3d.dmgPct || 0) / 100;
             synergies.push({ label: t('synS2S3', { name: h.name, lv: s3d.lv, hp: s3d.hpPct, dmg: s3d.dmgPct, fac: FACTIONS[h.faction].code }), type: 'skill' });
           }
-          if (h.stars >= 4 && factionCounts[h.faction] === 5) {
+          if (hasS4 && factionCounts[h.faction] === 5) {
             skillHpBonus += h.faction5HP;
             synergies.push({ label: t('synS2Hp', { name: h.name, st: h.stars }), type: 'skill' });
           }
         }
-        // S3 DPS Trio (Licia/Liliana/Dodomeki): S3 Flat Cap (+30->+90 by S3 Lv) + Self ATK/DEF + S4 5★ +7.5% Cap
-        const flatCapVal = h.capFlatByStar ? (s3d.capFlat || 0) : ((h.capFlat && h.stars >= 3) ? h.capFlat : 0);
-        if (flatCapVal > 0) {
+        // S3 DPS Trio (Licia/Liliana/Dodomeki): S3 Flat Cap by star (3★:+30, 4★:+60, 5★:+90, Lv.30+) + S4 5★ +7.5% Cap
+        const flatCapVal = !s3d.lockedByLevel
+          ? (h.capFlatByStar ? (s3d.capFlat || 0) : ((h.capFlat && h.stars >= 3) ? h.capFlat : 0))
+          : 0;
+        if (!s3d.lockedByLevel && (flatCapVal > 0 || (h.capFlatByStar && s3d.selfStat > 0))) {
           if (s3d.selfStat) {
             tacticalAtkBonus += (s3d.selfStat / 100) * 0.35;
             tacticalDefBonus += (s3d.selfStat / 100) * 0.35;
           }
-          if (h.capBonus5Star && h.stars >= 5) {
+          if (h.capBonus5Star && hasS4 && h.stars >= 5) {
             skillCapBonus += h.capBonus5Star;
             synergies.push({ label: t('synS3Cap5', { name: h.name, flat: flatCapVal }), type: 'skill' });
-          } else {
+          } else if (flatCapVal > 0) {
             synergies.push({ label: t('synS3S3', { name: h.name, lv: s3d.lv, cap: flatCapVal, stat: s3d.selfStat || 0 }), type: 'skill' });
           }
         }
-        if (h.selfCap4Star && h.stars >= 4) {
+        // Base S (+Maria) S4 (4★ Lv.50+): +5% Troop Capacity (Base S also gives Self ATK/DEF +10%)
+        if (h.selfCap4Star && hasS4) {
+          if (h.rarity === 'S') {
+            tacticalAtkBonus += 0.02;
+            tacticalDefBonus += 0.02;
+          }
           synergies.push({ label: t('synSelfCap', { name: h.name, st: h.stars }), type: 'skill' });
         }
-        // S4 DPS Trio (Yu Chan/Queenie/Amber): S3 Self Skill DMG (5%->25%+) + S4 Counter
+        // S4 DPS Trio (Yu Chan/Queenie/Amber): S3 Self Skill DMG (Lv.30+) + S4 Counter (unlocks at 4★ Lv.50+)
         if (h.s4Counter) {
-          if (s3d.skillDmg) {
+          if (!s3d.lockedByLevel && s3d.skillDmg) {
             s4CombatBonus += (s3d.skillDmg / 100) * 0.25;
             if (s3d.lv >= 10) synergies.push({ label: t('synS4S3', { name: h.name, lv: s3d.lv, val: s3d.skillDmg }), type: 'skill' });
           }
-          if (h.stars >= 3) {
+          if (hasS4) {
             const pvpTarget = state.settings.pvpMode === 'vs_br' ? 'BR' : state.settings.pvpMode === 'vs_wod' ? 'WOD' : state.settings.pvpMode === 'vs_goo' ? 'GOO' : null;
             if (pvpTarget && h.s4Counter.strongVs === pvpTarget) {
               s4CombatBonus += 0.10;
@@ -6110,30 +6715,29 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
             }
           }
         }
-        // A/B Combat S3 scaling by S3 level
-        const s3Scale = 0.35 + 0.65 * (s3d.lv / 30);
-        if (h.factionDef && h.stars >= 2) tacticalDefBonus += h.factionDef * s3Scale * (factionCounts[h.faction] / Math.max(1, squad.length));
-        if (h.factionAtk && h.stars >= 2) tacticalAtkBonus += h.factionAtk * s3Scale * (factionCounts[h.faction] / Math.max(1, squad.length));
+        // A/B-Class S4 Faction ATK/DEF passive (unlocks at 4★ Lv.50+ — independent of S3 level)
+        if (h.factionDef && hasS4) tacticalDefBonus += h.factionDef * (factionCounts[h.faction] / Math.max(1, squad.length));
+        if (h.factionAtk && hasS4) tacticalAtkBonus += h.factionAtk * (factionCounts[h.faction] / Math.max(1, squad.length));
       });
 
       [['bella', 'licia', 'Bella + Licia'], ['alma', 'liliana', 'Alma + Liliana'], ['harleyna', 'dodomeki', 'Harleyna + Dodomeki']].forEach(([a, b, lbl]) => {
         const ha = squadMap.get(a), hb = squadMap.get(b);
-        if (ha && hb && ha.stars >= 4 && hb.stars >= 4) {
+        if (ha && hb && isHeroS4Unlocked(ha) && isHeroS4Unlocked(hb)) {
           dmgResBonus += 0.075;
           synergies.push({ label: t('synPair', { lbl }), type: 'pair' });
         }
       });
 
-      // Global Passives (apply even when undeployed, matched to squad's deployed troop faction)
-      const globalPassiveHero = allOwnedHeroes.find(h => h.globalFactionDmg === domFaction && h.stars >= 4);
+      // Global Passives (apply even when undeployed, matched to squad's deployed troop faction, requires 4★ Lv.50+)
+      const globalPassiveHero = allOwnedHeroes.find(h => h.globalFactionDmg === domFaction && isHeroS4Unlocked(h));
       const globalTroopDmg = globalPassiveHero ? 0.10 : 0;
       if (globalPassiveHero) {
         synergies.push({ label: t('synGlobal', { name: globalPassiveHero.name, st: globalPassiveHero.stars, troop: tfTroop(domFaction) }), type: 'global' });
       }
-      // S1 Cap Trio (Oliveira/Scarlett/Evelyn) S3 Star Passives are Global Effects (2★ +10% DEF, 4★ +10% ATK, 5★ All Troops)
+      // S1 Cap Trio (Oliveira/Scarlett/Evelyn) S3 Star Passives are Global Effects (requires Hero Lv.30+, 2★ +10% DEF, 4★ +10% ATK, 5★ All Troops)
       allOwnedHeroes.filter(h => h.ewCapType && h.stars >= 2).forEach(gh => {
         const gd = getHeroS3Details(gh);
-        if (gd.allTroops || gh.faction === domFaction) {
+        if (!gd.lockedByLevel && (gd.allTroops || gh.faction === domFaction)) {
           tacticalDefBonus += gd.starDef || 0;
           tacticalAtkBonus += gd.starAtk || 0;
           synergies.push({ label: t('synS1CapGlobal', { name: gh.name, st: gh.stars, bonus: gd.starBonusText }), type: 'global' });
@@ -6193,7 +6797,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
         : (squad.reduce((s, h) => s + clampInt(state.camps[h.faction], 1, 35, 20), 0) / Math.max(1, squad.length));
       const campMult = 1 + Math.max(-0.04, (avgCampLvl - 20) * 0.002);
       const skillPowerMult = 1 + skillHpBonus * 0.25 + globalTroopDmg * 0.08;
-      // Display statMultiplier shows exact in-game badge (115%/110%/105%), while CP scaling reflects additive buff dilution (~+1.4% CP per +5% step)
+      // Display statMultiplier shows exact in-game badge (115%/110%/107%/105%), while CP scaling reflects additive buff dilution (~+1.4% CP per +5% step)
       const statMultiplier = factionBuffMult;
       const factionCpMult = 1 + factionStatBonus * 0.28;
       const capMultiplier = marchCap / 2450;
@@ -6893,20 +7497,41 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       const fg = ensureFragmentsState();
       const sb = ensureSkillBooksState();
       uiState.fragABOpen = (fg.universalA || 0) > 0 || (fg.universalB || 0) > 0 || (sb.purple || 0) > 0 || (sb.blue || 0) > 0;
+      uiState.gearOrderIds = [];
+      uiState.gearOrderDirty = false;
+      uiState.gearEditedIds.clear();
+      uiState.gearNewIds.clear();
     }
 
     function renderGearModeUI() {
       const isAdv = state.gearMode === 'advanced';
       const card = document.getElementById('gear-mode-card');
-      const pill = document.getElementById('gear-mode-pill');
+      const btnBasic = document.getElementById('btn-gear-basic');
+      const btnAdv = document.getElementById('btn-gear-advanced');
       const instr = document.getElementById('gear-mode-instructions');
       const navBtn = document.getElementById('nav-gear-mode-btn');
       const navDot = document.getElementById('nav-gear-mode-dot');
       const navLbl = document.getElementById('nav-gear-mode-label');
 
-      if (card) card.classList.toggle('hidden', !isAdv);
-      if (pill) pill.textContent = t('gearPillAdv');
-      if (instr) instr.textContent = t('gearModeAdvOneLiner');
+      if (card) {
+        card.className = `px-3.5 py-2.5 rounded-lg border flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-xs ${isAdv
+          ? 'bg-amber-950/25 border-amber-500/45'
+          : 'bg-[#23281c] border-[#3c4430]'}`;
+      }
+      if (btnBasic) {
+        btnBasic.className = `px-2.5 py-1 rounded-md text-[11px] transition cursor-pointer ${!isAdv
+          ? 'font-semibold bg-[#7E8C54] text-[#11140d]'
+          : 'font-medium text-[#a8b09b] hover:text-[#f3f5ef]'}`;
+      }
+      if (btnAdv) {
+        btnAdv.className = `px-2.5 py-1 rounded-md text-[11px] transition cursor-pointer ${isAdv
+          ? 'font-semibold bg-amber-400 text-[#191d14]'
+          : 'font-medium text-[#a8b09b] hover:text-amber-200'}`;
+      }
+      if (instr) {
+        instr.textContent = isAdv ? t('gearModeAdvOneLiner') : t('gearModeBasicOneLiner');
+        instr.className = `text-[11px] thai-safe ${isAdv ? 'text-amber-200' : 'text-[#a8b09b]'}`;
+      }
       if (navLbl) navLbl.textContent = isAdv ? t('gearModePillShortAdv') : t('gearModePillShortBasic');
       if (navBtn) {
         navBtn.className = `shrink-0 my-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition flex items-center gap-1.5 cursor-pointer ${isAdv
@@ -6986,12 +7611,37 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       if (pForm) pForm.classList.toggle('hidden', uiState.resultsSubTab !== 'formations');
       if (pAud) pAud.classList.toggle('hidden', uiState.resultsSubTab !== 'audit');
       document.querySelectorAll('.rsub-btn').forEach(b => {
+        const isAudit = b.dataset.rsub === 'audit';
         const a = b.dataset.rsub === uiState.resultsSubTab;
-        b.classList.toggle('bg-[#7E8C54]', a);
-        b.classList.toggle('text-[#11140d]', a);
-        b.classList.toggle('font-semibold', a);
-        b.classList.toggle('text-[#a8b09b]', !a);
-        b.classList.toggle('hover:text-[#f3f5ef]', !a);
+        if (a) {
+          b.className = 'rsub-btn group p-3.5 rounded-xl border text-left transition cursor-pointer flex items-center justify-between gap-3 bg-[#7E8C54] border-[#8E9E60] text-[#11140d] shadow-md';
+        } else if (isAudit) {
+          b.className = 'rsub-btn group p-3.5 rounded-xl border text-left transition cursor-pointer flex items-center justify-between gap-3 bg-[#1f2619] border-emerald-500/55 hover:border-emerald-400 hover:bg-[#27311f] text-[#f3f5ef] shadow-md';
+        } else {
+          b.className = 'rsub-btn group p-3.5 rounded-xl border text-left transition cursor-pointer flex items-center justify-between gap-3 bg-[#23281c] border-[#3c4430] hover:border-[#7E8C54]/70 hover:bg-[#2a3022] text-[#f3f5ef]';
+        }
+        const icon = b.querySelector('.rsub-icon');
+        const subEl = b.querySelector('.rsub-sub');
+        const badge = b.querySelector('.rsub-badge');
+        if (icon) {
+          icon.className = a
+            ? 'rsub-icon w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-[#11140d]/15 text-[#11140d]'
+            : isAudit
+              ? 'rsub-icon w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-emerald-500/15 border border-emerald-500/40 text-emerald-300'
+              : 'rsub-icon w-9 h-9 rounded-lg flex items-center justify-center shrink-0 bg-[#191d14] border border-[#3c4430] text-[#7E8C54]';
+        }
+        if (subEl) {
+          subEl.className = a
+            ? 'rsub-sub text-[11px] leading-snug truncate mt-0.5 thai-safe text-[#191d14]/85'
+            : 'rsub-sub text-[11px] leading-snug truncate mt-0.5 thai-safe text-[#a8b09b]';
+        }
+        if (badge) {
+          badge.className = a
+            ? 'rsub-badge tabular text-xs font-bold px-2.5 py-1 rounded-lg border shrink-0 bg-[#11140d]/15 border-[#11140d]/25 text-[#11140d]'
+            : isAudit
+              ? 'rsub-badge tabular text-xs font-bold px-2.5 py-1 rounded-lg border shrink-0 bg-emerald-950/80 border-emerald-400/60 text-emerald-300'
+              : 'rsub-badge tabular text-xs font-bold px-2.5 py-1 rounded-lg border shrink-0 bg-[#191d14] border-[#3c4430] text-[#d7ddd0]';
+        }
       });
     }
 
@@ -7009,11 +7659,21 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       });
       document.querySelectorAll('.usub-btn').forEach(b => {
         const a = b.dataset.usub === uiState.upgradesSubTab;
-        b.classList.toggle('bg-[#7E8C54]', a);
-        b.classList.toggle('text-[#11140d]', a);
-        b.classList.toggle('font-semibold', a);
-        b.classList.toggle('text-[#a8b09b]', !a);
-        b.classList.toggle('hover:text-[#f3f5ef]', !a);
+        b.className = a
+          ? 'usub-btn p-3 rounded-xl border text-left transition cursor-pointer flex items-center gap-3 bg-[#7E8C54] border-[#8E9E60] text-[#11140d] shadow-sm'
+          : 'usub-btn p-3 rounded-xl border text-left transition cursor-pointer flex items-center gap-3 bg-[#23281c] border-[#3c4430] hover:border-[#7E8C54]/70 hover:bg-[#2a3022] text-[#f3f5ef]';
+        const icon = b.querySelector('.usub-icon');
+        const subEl = b.querySelector('.usub-sub');
+        if (icon) {
+          icon.className = a
+            ? 'usub-icon w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#11140d]/15 text-[#11140d]'
+            : 'usub-icon w-8 h-8 rounded-lg flex items-center justify-center shrink-0 bg-[#191d14] border border-[#3c4430] text-[#7E8C54]';
+        }
+        if (subEl) {
+          subEl.className = a
+            ? 'usub-sub text-[11px] leading-snug truncate mt-0.5 thai-safe text-[#191d14]/85'
+            : 'usub-sub text-[11px] leading-snug truncate mt-0.5 thai-safe text-[#a8b09b]';
+        }
       });
     }
 
@@ -7066,9 +7726,9 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       if (stepMsg) {
         stepMsg.textContent = owned >= 5 ? t('stepGuideReady', { n: owned }) : t('stepGuidePick');
       }
-      if (stepImport) stepImport.classList.toggle('hidden', owned >= 5);
+      if (stepImport) stepImport.classList.remove('hidden');
+      if (stepSave) stepSave.classList.toggle('hidden', owned === 0);
       if (stepSample) stepSample.classList.toggle('hidden', owned >= 5);
-      if (stepSave) stepSave.classList.toggle('hidden', owned < 5);
       if (stepNext) stepNext.classList.toggle('hidden', owned < 5);
 
       document.getElementById('count-all').textContent = state.heroes.length;
@@ -7206,7 +7866,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
               <!-- Level -->
               <div class="lg:col-span-1 flex items-center justify-between lg:justify-center">
                 <span class="lg:hidden text-xs text-[#a8b09b]">${t('colLevel')}</span>
-                <input type="number" min="1" max="175" value="${h.level}"
+                <input type="number" min="1" max="175" value="${h.level}" data-tip-i18n="tipHeroLevel"
                   onchange="updateHeroField('${h.id}','level',this.value)"
                   class="tabular w-16 text-center px-2 py-1 rounded bg-[#191d14] border border-[#3c4430] text-xs font-semibold focus:outline-none focus:border-[#7E8C54]" />
               </div>
@@ -7214,13 +7874,13 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
               <!-- Stars (0-5) -->
               <div class="lg:col-span-3 flex items-center justify-between lg:justify-center gap-1">
                 <span class="lg:hidden text-xs text-[#a8b09b]">${t('colStars')}</span>
-                <div class="flex items-center gap-1">${starBtns}</div>
+                <div class="flex items-center gap-1" data-tip-i18n="tipHeroStars">${starBtns}</div>
               </div>
 
               <!-- Real CP -->
               <div class="lg:col-span-2 flex items-center justify-between lg:justify-start gap-1.5">
                 <span class="lg:hidden text-xs text-[#a8b09b]">${t('lblRealCP')}</span>
-                <input type="text" value="${h.customCP}" placeholder="${state.gearMode === 'advanced' ? t('phCPAdv') : t('phCPBasic')}"
+                <input type="text" value="${h.customCP}" data-tip-i18n="tipHeroCP" placeholder="${state.gearMode === 'advanced' ? t('phCPAdv') : t('phCPBasic')}"
                   onchange="updateHeroField('${h.id}','customCP',this.value)"
                   class="tabular w-36 lg:w-full px-2.5 py-1 rounded bg-[#191d14] border ${isReal ? 'border-emerald-500/70 text-emerald-300 font-semibold' : 'border-[#3c4430] text-[#f3f5ef]'} text-xs placeholder-[#545f43] focus:outline-none focus:border-[#7E8C54]" />
               </div>
@@ -7231,7 +7891,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
                   <div class="tabular text-xs font-semibold ${isReal ? 'text-emerald-300' : 'text-[#f3f5ef]'}">${formatCompactPower(estP)}</div>
                   ${isReal ? `<div class="text-[9px] font-mono text-emerald-400">${t('realCPBadge')}</div>` : ''}
                 </div>
-                <button type="button" onclick="toggleHeroSkills('${h.id}')" class="px-2.5 py-1 rounded-md border text-[11px] font-medium transition cursor-pointer ${isExp ? 'bg-[#7E8C54] text-[#11140d] border-[#7E8C54]' : 'bg-[#191d14] text-[#a8b09b] border-[#3c4430] hover:text-[#f3f5ef] hover:border-[#7E8C54]/60'}">
+                <button type="button" onclick="toggleHeroSkills('${h.id}')" data-tip-i18n="tipHeroDetails" class="px-2.5 py-1 rounded-md border text-[11px] font-medium transition cursor-pointer ${isExp ? 'bg-[#7E8C54] text-[#11140d] border-[#7E8C54]' : 'bg-[#191d14] text-[#a8b09b] border-[#3c4430] hover:text-[#f3f5ef] hover:border-[#7E8C54]/60'}">
                   ${isExp ? `${t('btnHideDetails')} ▴` : `${t('btnDetails')} ▾`}
                 </button>
               </div>
@@ -7253,7 +7913,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
                       </div>` : ''}
                     ${tfHeroTag(h) ? `<span class="text-[10px] px-2 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-[#a8b09b]">${tfHeroTag(h)}</span>` : ''}
                   </div>
-                  <button type="button" onclick="toggleHeroOwned('${h.id}', false)" class="px-2 py-0.5 rounded bg-[#23281c] hover:bg-rose-950/50 border border-[#3c4430] hover:border-rose-500/50 text-[11px] text-[#a8b09b] hover:text-rose-300 cursor-pointer">${t('btnRemoveHero')}</button>
+                  <button type="button" onclick="toggleHeroOwned('${h.id}', false)" data-tip-i18n="tipHeroRemove" class="px-2 py-0.5 rounded bg-[#23281c] hover:bg-rose-950/50 border border-[#3c4430] hover:border-rose-500/50 text-[11px] text-[#a8b09b] hover:text-rose-300 cursor-pointer">${t('btnRemoveHero')}</button>
                 </div>
 
                 <!-- Advanced Row 2: Skills S1-S4 & S3 Effect -->
@@ -7266,18 +7926,20 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
                         <input type="number" min="1" max="${sCap}" value="${sArr[idx]}" onchange="updateHeroSkill('${h.id}',${idx},this.value)" class="tabular w-12 px-1.5 py-0.5 rounded bg-[#23281c] border ${idx === 2 ? 'border-sky-500/40' : 'border-[#3c4430]'} text-center text-[#f3f5ef]" />
                         <span class="tabular text-[10px] text-[#7d8570]">/${sCap}</span>
                       </label>`).join('')}
-                    <button type="button" onclick="maxHeroSkillsToCap('${h.id}')" class="px-2 py-0.5 rounded bg-[#23281c] hover:bg-[#39412e] border border-[#3c4430] text-[10px] font-mono text-[#d7ddd0] cursor-pointer">${t('btnMaxSkills', { cap: sCap })}</button>
+                    <button type="button" onclick="maxHeroSkillsToCap('${h.id}')" data-tip-i18n="tipHeroMaxSkills" class="px-2 py-0.5 rounded bg-[#23281c] hover:bg-[#39412e] border border-[#3c4430] text-[10px] font-mono text-[#d7ddd0] cursor-pointer">${t('btnMaxSkills', { cap: sCap })}</button>
                     <div class="flex items-center gap-1">
                       <span class="font-mono text-[11px] text-[#a8b09b]">S4</span>
-                      ${h.stars >= 4
+                      ${isHeroS4Unlocked(h)
                         ? `<span class="px-1.5 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-mono text-[10px] font-semibold">${t('s4AutoMax')}</span>`
                         : `<span class="px-1.5 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-[#7d8570] font-mono text-[10px]">${t('s4Locked')}</span>`}
                     </div>
                   </div>
                   <div class="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span class="px-2 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-[#d7ddd0]">
+                    <span class="px-2 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-[#d7ddd0] inline-flex flex-wrap items-center gap-1.5">
                       <span class="text-sky-300 font-mono">${t('s3EffectLabel', { scope: s3Info.scope === 'global' ? t('scopeGlobal') : t('scopeMarch') })}</span>
-                      ${h.level < 30 ? `<span class="text-[#7d8570]">${t('s3LockedLvl')}</span>` : `<span class="text-emerald-300 font-medium">${s3Info.text}</span>`}
+                      ${s3Info.lockedByLevel
+                        ? `<span class="text-[#7d8570]">${t('s3LockedLvl')}</span>`
+                        : `<span class="${s3Info.isPlaceholder ? 'text-[#a8b09b] italic' : 'text-emerald-300 font-medium'}">${s3Info.text}</span>${!s3Info.verified ? `<span data-tip-i18n="tipS3Est" class="px-1 py-0.2 rounded bg-amber-950/60 border border-amber-500/40 text-amber-300 font-mono text-[9px] cursor-help">${t('s3EstBadge')}</span>` : ''}`}
                     </span>
                     <span class="tabular text-[10px] font-mono ${booksToMaxS3 > 0 ? 'text-amber-300' : 'text-emerald-400'}">
                       ${booksToMaxS3 > 0 ? t('skillBooksToCap', { books: formatNumber(booksToMaxS3), bookType: getBookTypeLabel(h.rarity), cap: sCap }) : t('skillMaxedCap', { st: h.stars })}
@@ -7374,53 +8036,133 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       });
       renderGear();
     }
-    function renderGear() {
+
+    function setGearRarityFilter(rar) {
+      uiState.gearRarityFilter = rar || 'ALL';
+      const sel = document.getElementById('gear-rarity-filter');
+      if (sel && sel.value !== uiState.gearRarityFilter) sel.value = uiState.gearRarityFilter;
+      renderGear();
+    }
+
+    const GEAR_SLOT_ORDER = { gun: 0, helmet: 1, armor: 2, boots: 3 };
+
+    function ensureGearOrderSynced() {
+      const existingIds = new Set(state.gear.map(g => g.id));
+      // Remove any deleted IDs from visual order
+      uiState.gearOrderIds = (uiState.gearOrderIds || []).filter(id => existingIds.has(id));
+      const inOrder = new Set(uiState.gearOrderIds);
+      // Append any untracked items sorted by power (e.g. first load)
+      const missing = state.gear
+        .filter(g => !inOrder.has(g.id))
+        .sort((a, b) => (calcGearValue(b) - calcGearValue(a)) || ((GEAR_SLOT_ORDER[a.slot] || 0) - (GEAR_SLOT_ORDER[b.slot] || 0)));
+      if (missing.length) {
+        uiState.gearOrderIds = uiState.gearOrderIds.concat(missing.map(g => g.id));
+      }
+    }
+
+    function sortGearByPower(notify) {
+      uiState.gearOrderIds = [...state.gear]
+        .sort((a, b) => (calcGearValue(b) - calcGearValue(a)) || ((GEAR_SLOT_ORDER[a.slot] || 0) - (GEAR_SLOT_ORDER[b.slot] || 0)))
+        .map(g => g.id);
+      uiState.gearOrderDirty = false;
+      uiState.gearEditedIds.clear();
+      uiState.gearNewIds.clear();
+      renderGear();
+      if (notify) showToast(t('toastGearSorted'), 'info');
+    }
+
+    function updateGearSummaryAndSortBtn() {
       updateNavBadges();
-      syncNewGearFormControls();
       const c = { gun: 0, helmet: 0, armor: 0, boots: 0 }, rc = { mythic: 0, orange: 0, purple: 0, blue: 0 };
       state.gear.forEach(g => { if (c[g.slot] !== undefined) c[g.slot]++; if (rc[g.rarity] !== undefined) rc[g.rarity]++; });
       document.getElementById('gear-sum-total').textContent = state.gear.length;
       document.getElementById('gear-sum-rarities').textContent = `M:${rc.mythic} • O:${rc.orange} • P:${rc.purple} • B:${rc.blue}`;
       ['gun', 'helmet', 'armor', 'boots'].forEach(k => document.getElementById(`gear-sum-${k}`).textContent = c[k]);
 
-      const list = state.gear.filter(g => uiState.gearSlotFilter === 'ALL' || g.slot === uiState.gearSlotFilter)
-        .sort((a, b) => calcGearValue(b) - calcGearValue(a));
+      const btn = document.getElementById('btn-sort-gear');
+      const dot = document.getElementById('sort-gear-dot');
+      const lbl = document.getElementById('sort-gear-label');
+      const dirty = Boolean(uiState.gearOrderDirty);
+      if (btn) {
+        btn.className = `px-3 py-1 rounded-lg border text-xs font-medium transition cursor-pointer flex items-center gap-1.5 ${dirty
+          ? 'bg-amber-950/50 border-amber-500/60 text-amber-200 hover:bg-amber-950/80'
+          : 'bg-[#191d14] hover:bg-[#313827] border-[#3c4430] text-[#d7ddd0]'}`;
+      }
+      if (dot) dot.classList.toggle('hidden', !dirty);
+      if (lbl) lbl.textContent = dirty ? t('gearResortBtn') : t('gearSortBtn');
+    }
+
+    function renderGearCardHtml(g) {
+      const r = GEAR_RARITIES[g.rarity] || GEAR_RARITIES.blue;
+      const maxL = getGearMaxLevel(g.rarity, g.stars);
+      const promoNodes = clampInt(g.promoNodes || 0, 0, 5, 0);
+      const isNew = uiState.gearNewIds && uiState.gearNewIds.has(g.id);
+      const isEdited = uiState.gearEditedIds && uiState.gearEditedIds.has(g.id);
+      const cardBorder = isNew
+        ? 'border-[#7E8C54] ring-1 ring-[#7E8C54]/50'
+        : isEdited
+          ? 'border-amber-500/60 ring-1 ring-amber-500/30'
+          : 'border-[#3c4430]';
+      const stateTag = isNew
+        ? `<span class="px-1.5 py-0.5 rounded bg-[#7E8C54]/20 border border-[#7E8C54]/60 text-[9px] font-mono font-semibold text-[#dce4c7]">${t('gearNewBadge')}</span>`
+        : isEdited
+          ? `<span class="px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-500/50 text-[9px] font-mono font-semibold text-amber-300">${t('gearEditedBadge')}</span>`
+          : '';
+      const raritySelect = `<select onchange="updateGearItem('${g.id}','rarity',this.value)" aria-label="Rarity" data-tip-i18n="tipGearRarityEdit" class="px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold cursor-pointer focus:outline-none ${r.badgeClass}">${['mythic','orange','purple','blue'].map(rk => `<option value="${rk}" class="bg-[#191d14] text-[#f3f5ef]" ${g.rarity === rk ? 'selected' : ''}>${tfRarity(rk)}</option>`).join('')}</select>`;
+      const promoControls = r.hasPromo
+        ? `<select onchange="updateGearItem('${g.id}','stars',this.value)" class="tabular px-1.5 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-[#f3f5ef] cursor-pointer">${[0,1,2,3,4,5].map(st => `<option value="${st}" ${g.stars === st ? 'selected' : ''}>${st}★</option>`).join('')}</select>
+           ${g.stars < 5 ? `<select onchange="updateGearItem('${g.id}','promoNodes',this.value)" class="tabular px-1.5 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-amber-300 text-[11px] cursor-pointer">${[0,1,2,3,4,5].map(n => `<option value="${n}" ${promoNodes === n ? 'selected' : ''}>+${n}/6</option>`).join('')}</select>` : `<span class="text-[10px] font-mono text-emerald-400">MAX</span>`}`
+        : `<span class="text-[10px] font-mono text-[#545f43]">${t('maxLv', { lv: maxL })}</span>`;
+
+      return `
+        <div id="gear-card-${g.id}" class="p-3 rounded-lg bg-[#191d14] border ${cardBorder} space-y-2 transition-colors">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              ${raritySelect}
+              <span class="text-xs font-semibold truncate">${tfSlot(g.slot)}</span>
+              ${stateTag}
+            </div>
+            <span class="tabular text-[11px] font-semibold text-emerald-300 shrink-0">${formatNumber(calcGearValue(g))} CP</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <label class="text-[#a8b09b]">Lv.<input type="number" min="0" max="${maxL}" value="${g.level}" onchange="updateGearItem('${g.id}','level',this.value)" class="tabular w-12 ml-1 px-1.5 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-center text-[#f3f5ef] focus:outline-none focus:border-[#7E8C54]" /></label>
+              ${promoControls}
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button type="button" onclick="duplicateGearItem('${g.id}')" data-tip-i18n="tipGearDup" class="px-2 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-[11px] text-[#a8b09b] hover:text-white cursor-pointer">+1</button>
+              <button type="button" onclick="deleteGearItem('${g.id}')" data-tip-i18n="tipGearDel" class="px-2 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-[11px] text-[#a8b09b] hover:text-rose-300 cursor-pointer">&times;</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderGear() {
+      syncNewGearFormControls();
+      ensureGearOrderSynced();
+      updateGearSummaryAndSortBtn();
+
+      const rarSel = document.getElementById('gear-rarity-filter');
+      if (rarSel && rarSel.value !== uiState.gearRarityFilter) rarSel.value = uiState.gearRarityFilter;
+
+      const byId = new Map(state.gear.map(g => [g.id, g]));
+      const list = uiState.gearOrderIds
+        .map(id => byId.get(id))
+        .filter(g => g &&
+          (uiState.gearSlotFilter === 'ALL' || g.slot === uiState.gearSlotFilter) &&
+          (uiState.gearRarityFilter === 'ALL' || g.rarity === uiState.gearRarityFilter)
+        );
+
       const box = document.getElementById('gear-list-container');
       if (!list.length) {
         box.innerHTML = `<div class="md:col-span-2 xl:col-span-3 p-6 rounded-lg bg-[#191d14] border border-[#3c4430] text-center text-xs text-[#a8b09b]">${t('noGearFilter')}</div>`;
         return;
       }
-      box.innerHTML = list.map(g => {
-        const s = GEAR_SLOTS[g.slot], r = GEAR_RARITIES[g.rarity] || GEAR_RARITIES.blue;
-        const maxL = getGearMaxLevel(g.rarity, g.stars);
-        const promoNodes = clampInt(g.promoNodes || 0, 0, 5, 0);
-        const promoControls = r.hasPromo
-          ? `<select onchange="updateGearItem('${g.id}','stars',this.value)" class="tabular px-1.5 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-[#f3f5ef]">${[0,1,2,3,4,5].map(st => `<option value="${st}" ${g.stars === st ? 'selected' : ''}>${st}★</option>`).join('')}</select>
-             ${g.stars < 5 ? `<select onchange="updateGearItem('${g.id}','promoNodes',this.value)" class="tabular px-1 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-amber-300 text-[11px]">${[0,1,2,3,4,5].map(n => `<option value="${n}" ${promoNodes === n ? 'selected' : ''}>+${n}/6</option>`).join('')}</select>` : `<span class="text-[10px] font-mono text-emerald-400">MAX</span>`}`
-          : `<span class="text-[10px] font-mono text-[#545f43]">${t('maxLv', { lv: maxL })}</span>`;
-        return `
-          <div class="p-3 rounded-lg bg-[#191d14] border border-[#3c4430] space-y-2">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold ${r.badgeClass}">${tfRarity(g.rarity)}</span>
-                <span class="text-xs font-semibold">${tfSlot(g.slot)}</span>
-              </div>
-              <span class="tabular text-[11px] font-semibold text-emerald-300">${formatNumber(calcGearValue(g))} CP</span>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5 text-xs">
-                <label class="text-[#a8b09b]">Lv.<input type="number" min="0" max="${maxL}" value="${g.level}" onchange="updateGearItem('${g.id}','level',this.value)" class="tabular w-12 ml-1 px-1.5 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-center text-[#f3f5ef]" /></label>
-                ${promoControls}
-              </div>
-              <div class="flex gap-1 shrink-0">
-                <button onclick="duplicateGearItem('${g.id}')" class="px-2 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-[11px] text-[#a8b09b] hover:text-white cursor-pointer">+1</button>
-                <button onclick="deleteGearItem('${g.id}')" class="px-2 py-0.5 rounded bg-[#23281c] border border-[#3c4430] text-[11px] text-[#a8b09b] hover:text-rose-300 cursor-pointer">&times;</button>
-              </div>
-            </div>
-          </div>`;
-      }).join('');
+      box.innerHTML = list.map(g => renderGearCardHtml(g)).join('');
     }
+
     const uid = (p) => p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+
     function addGearFromForm() {
       const slot = document.getElementById('new-gear-slot').value;
       const rarity = document.getElementById('new-gear-rarity').value;
@@ -7428,36 +8170,128 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       const stars = hasPromo ? clampInt(document.getElementById('new-gear-stars').value, 0, 5, 0) : 0;
       const promoNodes = (hasPromo && stars < 5) ? clampInt(document.getElementById('new-gear-promo-nodes').value, 0, 5, 0) : 0;
       const level = clampInt(document.getElementById('new-gear-level').value, 0, getGearMaxLevel(rarity, stars), 20);
-      if (slot === 'set') ['gun', 'helmet', 'armor', 'boots'].forEach(sl => state.gear.push({ id: uid('g'), slot: sl, rarity, level, stars, promoNodes }));
-      else state.gear.push({ id: uid('g'), slot, rarity, level, stars, promoNodes });
+
+      ensureGearOrderSynced();
+      const addedIds = [];
+      if (slot === 'set') {
+        ['gun', 'helmet', 'armor', 'boots'].forEach(sl => {
+          const item = { id: uid('g'), slot: sl, rarity, level, stars, promoNodes };
+          state.gear.push(item);
+          addedIds.push(item.id);
+        });
+      } else {
+        const item = { id: uid('g'), slot, rarity, level, stars, promoNodes };
+        state.gear.push(item);
+        addedIds.push(item.id);
+      }
+
+      // Place newly added piece(s) at the top so the user sees & can tweak them immediately
+      uiState.gearOrderIds = addedIds.concat(uiState.gearOrderIds);
+      addedIds.forEach(id => uiState.gearNewIds.add(id));
+      uiState.gearOrderDirty = true;
+
+      // Ensure active filters don't hide what was just added
+      if (slot !== 'set' && uiState.gearSlotFilter !== 'ALL' && uiState.gearSlotFilter !== slot) {
+        setGearSlotFilter('ALL');
+      }
+      if (uiState.gearRarityFilter !== 'ALL' && uiState.gearRarityFilter !== rarity) {
+        uiState.gearRarityFilter = 'ALL';
+      }
+
       saveState(); renderGear(); showToast(t('toastGearAdded'), 'ok');
     }
+
     function quickAddGearSet(rarity, level, stars, promoNodes = 0) {
       const hasPromo = GEAR_RARITIES[rarity] && GEAR_RARITIES[rarity].hasPromo;
       const st = hasPromo ? clampInt(stars, 0, 5, 0) : 0;
       const pn = (hasPromo && st < 5) ? clampInt(promoNodes, 0, 5, 0) : 0;
       const lv = clampInt(level, 0, getGearMaxLevel(rarity, st), 20);
-      ['gun', 'helmet', 'armor', 'boots'].forEach(slot => state.gear.push({ id: uid('g'), slot, rarity, level: lv, stars: st, promoNodes: pn }));
+
+      ensureGearOrderSynced();
+      const addedIds = [];
+      ['gun', 'helmet', 'armor', 'boots'].forEach(slot => {
+        const item = { id: uid('g'), slot, rarity, level: lv, stars: st, promoNodes: pn };
+        state.gear.push(item);
+        addedIds.push(item.id);
+      });
+
+      uiState.gearOrderIds = addedIds.concat(uiState.gearOrderIds);
+      addedIds.forEach(id => uiState.gearNewIds.add(id));
+      uiState.gearOrderDirty = true;
+      if (uiState.gearRarityFilter !== 'ALL' && uiState.gearRarityFilter !== rarity) {
+        uiState.gearRarityFilter = 'ALL';
+      }
+
       saveState(); renderGear(); showToast(t('toastGearSetAdded', { rar: tfRarity(rarity), lv, promo: hasPromo ? ` (${st}★${st < 5 && pn ? '+' + pn + '/6' : ''})` : '' }), 'ok');
     }
+
     function updateGearItem(id, f, v) {
       const g = state.gear.find(x => x.id === id);
       if (!g) return;
-      const hasPromo = GEAR_RARITIES[g.rarity] && GEAR_RARITIES[g.rarity].hasPromo;
-      if (f === 'stars') {
-        g.stars = hasPromo ? clampInt(v, 0, 5, 0) : 0;
-        if (g.stars >= 5) g.promoNodes = 0;
+      if (f === 'rarity' && GEAR_RARITIES[v]) {
+        g.rarity = v;
+        const hasPromo = GEAR_RARITIES[g.rarity].hasPromo;
+        if (!hasPromo) { g.stars = 0; g.promoNodes = 0; }
         g.level = clampInt(g.level, 0, getGearMaxLevel(g.rarity, g.stars), 0);
-      } else if (f === 'promoNodes') {
-        g.promoNodes = (hasPromo && g.stars < 5) ? clampInt(v, 0, 5, 0) : 0;
-      } else if (f === 'level') {
-        g.level = clampInt(v, 0, getGearMaxLevel(g.rarity, g.stars), 0);
+      } else {
+        const hasPromo = GEAR_RARITIES[g.rarity] && GEAR_RARITIES[g.rarity].hasPromo;
+        if (f === 'stars') {
+          g.stars = hasPromo ? clampInt(v, 0, 5, 0) : 0;
+          if (g.stars >= 5) g.promoNodes = 0;
+          g.level = clampInt(g.level, 0, getGearMaxLevel(g.rarity, g.stars), 0);
+        } else if (f === 'promoNodes') {
+          g.promoNodes = (hasPromo && g.stars < 5) ? clampInt(v, 0, 5, 0) : 0;
+        } else if (f === 'level') {
+          g.level = clampInt(v, 0, getGearMaxLevel(g.rarity, g.stars), 0);
+        }
       }
+
+      // Freeze order: NEVER teleport the card while editing!
+      uiState.gearOrderDirty = true;
+      uiState.gearEditedIds.add(id);
+      saveState();
+      updateGearSummaryAndSortBtn();
+
+      // Update ONLY this card in place (preserving exact position & scroll)
+      const cardEl = document.getElementById(`gear-card-${id}`);
+      if (cardEl) {
+        // If rarity filter is active and user changed rarity away from filter, still keep card visible until re-filter/sort
+        cardEl.outerHTML = renderGearCardHtml(g);
+      } else {
+        renderGear();
+      }
+    }
+
+    function duplicateGearItem(id) {
+      const g = state.gear.find(x => x.id === id);
+      if (!g) return;
+      ensureGearOrderSynced();
+      const copy = { ...g, id: uid('g') };
+      state.gear.push(copy);
+      const pos = uiState.gearOrderIds.indexOf(id);
+      if (pos >= 0) uiState.gearOrderIds.splice(pos + 1, 0, copy.id);
+      else uiState.gearOrderIds.unshift(copy.id);
+      uiState.gearNewIds.add(copy.id);
+      uiState.gearOrderDirty = true;
       saveState(); renderGear();
     }
-    function duplicateGearItem(id) { const g = state.gear.find(x => x.id === id); if (!g) return; state.gear.push({ ...g, id: uid('g') }); saveState(); renderGear(); }
-    function deleteGearItem(id) { state.gear = state.gear.filter(x => x.id !== id); saveState(); renderGear(); }
-    function clearAllGear() { state.gear = []; saveState(); renderGear(); }
+
+    function deleteGearItem(id) {
+      state.gear = state.gear.filter(x => x.id !== id);
+      uiState.gearOrderIds = (uiState.gearOrderIds || []).filter(x => x !== id);
+      uiState.gearEditedIds.delete(id);
+      uiState.gearNewIds.delete(id);
+      saveState(); renderGear();
+    }
+
+    function clearAllGear() {
+      state.gear = [];
+      uiState.gearOrderIds = [];
+      uiState.gearOrderDirty = false;
+      uiState.gearEditedIds.clear();
+      uiState.gearNewIds.clear();
+      saveState(); renderGear();
+    }
 
     // --- MODULE 3: MILITARY CENTER, TROOPS & CAMPS ---
     function renderTroopsAndCamps() {
@@ -7580,7 +8414,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       const filtered = cat === 'ALL' ? allItems.slice(0, 14) : allItems.filter(it => it.category === cat);
       if (countBadge) countBadge.textContent = t('tipsCountFrac', { shown: filtered.length, total: allItems.length });
       const rsubBadge = document.getElementById('rsub-audit-count');
-      if (rsubBadge) rsubBadge.textContent = allItems.length;
+      if (rsubBadge) rsubBadge.textContent = t('tipsCountN', { n: allItems.length });
       const jumpBtn = document.getElementById('btn-jump-audit');
       if (jumpBtn) jumpBtn.textContent = t('btnViewAudit', { n: allItems.length });
 
@@ -7824,7 +8658,8 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       if (!forms.length || ownedHeroes.length < 5) return null;
 
       // Build upgraded hero clone (carrying over any Real CP + exact star/skill CP delta)
-      const baseLvl = hero.owned && hero.level > 1 ? hero.level : (forms[0].heroes[0] ? forms[0].heroes[0].level : 120);
+      const rawBaseLvl = hero.owned && hero.level > 1 ? hero.level : (forms[0].heroes[0] ? forms[0].heroes[0].level : 120);
+      const baseLvl = endStars >= 4 ? Math.max(50, rawBaseLvl) : Math.max(30, rawBaseLvl);
       const baseSkills = hero.owned && Array.isArray(hero.skills) && hero.skills.length >= 3
         ? [hero.skills[0], hero.skills[1], hero.skills[2], endStars >= 4 ? 30 : 0]
         : [20, 20, 20, endStars >= 4 ? 30 : 0];
@@ -8890,7 +9725,8 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
         if (x.h.stars >= 5) {
           const bkLeft30 = calcSkillBookCost(curS3Row, 30);
           nowCell = `<span class="text-emerald-300 font-semibold">5★ MAX</span>`;
-          powerCell = `<div class="text-[11px] text-[#d7ddd0]">${getHeroS3Details(x.h).text}</div>`;
+          const _s3t = getHeroS3Details(x.h);
+          powerCell = `<div class="text-[11px] text-[#d7ddd0]">${_s3t.text}${(!_s3t.lockedByLevel && !_s3t.verified) ? ` <span data-tip-i18n="tipS3Est" class="px-1 rounded bg-amber-950/60 border border-amber-500/40 text-amber-300 font-mono text-[9px] cursor-help">${t('s3EstBadge')}</span>` : ''}</div>`;
           goalCell = bkLeft30 > 0
             ? `<div class="text-[11px] font-mono text-sky-300">${t('tblS3CapBookInfo', { cur: curS3Row, cap: 30, books: formatNumber(bkLeft30), bookType: getBookTypeLabel(x.h.rarity) })}</div>`
             : `<span class="text-emerald-300">${t('fragMaxed')}</span>`;
@@ -9009,6 +9845,8 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
 
       const { formations, alternativesByFormation, auditItems, timestamp } = uiState.lastResults;
       const f1 = formations[0];
+      const rsubFormBadge = document.getElementById('rsub-formations-count');
+      if (rsubFormBadge) rsubFormBadge.textContent = t('rsubSquadsBadge', { n: formations.length });
       const totalPower = formations.reduce((s, f) => s + f.estimatedPower, 0);
       const isBalancedMode = state.settings.goal === 'combat';
 
@@ -9041,7 +9879,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
           const rBadge = RARITY_BADGE_STYLES[hero.rarity] || RARITY_BADGE_STYLES.B;
           const isReal = hasRealCP(hero);
           const gear = f.gearAssignments[hero.id] || {};
-          const keys = rowType === 'front' ? ['armor', 'boots', 'gun', 'helmet'] : ['gun', 'helmet', 'armor', 'boots'];
+          const keys = ['gun', 'helmet', 'armor', 'boots'];
           const gearSectionHtml = state.gearMode === 'advanced'
             ? `<div class="pt-2 border-t border-[#2f3626] space-y-0.5">${keys.map(sk => {
                 const g = gear[sk];
@@ -9095,7 +9933,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
         const altComparisonHtml = formAlts.length > 1
           ? `
             <div class="rounded-lg bg-[#23281c] border border-[#3c4430] overflow-hidden">
-              <button type="button" onclick="toggleFormationAlts(${idx})" class="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#2a3022]/60 transition cursor-pointer">
+              <button type="button" onclick="toggleFormationAlts(${idx})" data-tip-i18n="tipCompareAlts" class="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#2a3022]/60 transition cursor-pointer">
                 <div class="flex items-center gap-2 text-xs font-semibold text-[#d7ddd0]">
                   <span class="text-[10px] font-mono text-[#7E8C54]">${altOpen ? '▾' : '▸'}</span>
                   <span>${altOpen ? t('btnHideAlts') : t('btnCompareAlts', { n: formAlts.length })} — ${altTitle}</span>
@@ -9641,7 +10479,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
         }
 
         // Clear all dynamic containers
-        ['hero-picker-grid', 'hero-list-container', 'gear-list-container', 'troop-inventory-grid', 'formations-container', 'fragment-visual-chart', 'fragment-advisor-output', 'fragment-practical-tips', 'fragment-hero-table-body', 'audit-advisor-container', 'results-summary-bar', 'skills-advisor-container', 'tab5-economy-strip', 'toast-container'].forEach(id => {
+        ['hero-picker-grid', 'hero-list-container', 'gear-list-container', 'troop-inventory-grid', 'formations-container', 'fragment-visual-chart', 'fragment-advisor-output', 'fragment-practical-tips', 'fragment-hero-table-body', 'audit-advisor-container', 'results-summary-bar', 'skills-advisor-container', 'tab5-economy-strip', 'toast-container', 'app-tooltip'].forEach(id => {
           const el = byId(id);
           if (el) el.innerHTML = '';
         });
@@ -9761,19 +10599,113 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
       openPortraitModal, closePortraitModal, handlePortraitFileSelect, drawPortraitCropPreview,
       saveCroppedPortrait, savePortraitUrl, resetHeroPortrait, downloadCroppedPortraitPng,
       handleAvatarImgError, handleBulkIconsUpload,
-      setGearSlotFilter, syncNewGearFormControls, addGearFromForm, quickAddGearSet, updateGearItem, duplicateGearItem, deleteGearItem, clearAllGear,
+      setGearSlotFilter, setGearRarityFilter, sortGearByPower, syncNewGearFormControls, addGearFromForm, quickAddGearSet, updateGearItem, duplicateGearItem, deleteGearItem, clearAllGear,
       toggleIncludeTroopCounts, updateMilitaryCenter, updateCamp, updateBuilding, updateTroopCount, quickFillTroops, clearAllTroops,
       setOptSetting, setAuditCategoryFilter, updateFragmentField, updateSkillBookField, updateHeroSpecificFrags, clearAllFragments, setFragmentPoolFilter, setFragmentChartMode, setSkillAdvisorFilter,
       openAdminGate, closeAdminModal, verifyAdminPin, saveAdminSettings, downloadUpdatedHtml,
       applyAdminBulkUrls, copyAdminPortraitsConfig, importPortraitsFromOldFile
     });
 
+    // =========================================================================
+    // CUSTOM 0.5s DELAYED HOVER TOOLTIP ENGINE (STAYS VISIBLE WHILE HOVERED)
+    // =========================================================================
+    function initTooltipSystem() {
+      const tipEl = document.getElementById('app-tooltip');
+      if (!tipEl) return;
+      const DELAY_MS = 500;
+      let timer = null;
+      let activeTrigger = null;
+
+      function getTipText(el) {
+        if (!el) return '';
+        const i18nKey = el.getAttribute('data-tip-i18n');
+        if (i18nKey) return t(i18nKey);
+        return el.getAttribute('data-tip') || '';
+      }
+
+      function positionTip(el) {
+        const rect = el.getBoundingClientRect();
+        const tipW = tipEl.offsetWidth || 220;
+        const tipH = tipEl.offsetHeight || 40;
+        const pad = 8;
+        let left = rect.left + (rect.width / 2) - (tipW / 2);
+        left = Math.max(pad, Math.min(window.innerWidth - tipW - pad, left));
+        let top = rect.top - tipH - 8;
+        if (top < pad) top = rect.bottom + 8;
+        if (top + tipH > window.innerHeight - pad) top = Math.max(pad, window.innerHeight - tipH - pad);
+        tipEl.style.left = `${Math.round(left)}px`;
+        tipEl.style.top = `${Math.round(top)}px`;
+      }
+
+      function hideTip() {
+        if (timer) { clearTimeout(timer); timer = null; }
+        activeTrigger = null;
+        tipEl.classList.remove('is-visible');
+        tipEl.setAttribute('aria-hidden', 'true');
+      }
+
+      function scheduleTip(trigger) {
+        const text = getTipText(trigger);
+        if (!text) { hideTip(); return; }
+        if (activeTrigger === trigger) return;
+        hideTip();
+        activeTrigger = trigger;
+        timer = setTimeout(() => {
+          if (activeTrigger !== trigger || !document.body.contains(trigger)) return;
+          const liveText = getTipText(trigger);
+          if (!liveText) return;
+          tipEl.textContent = liveText;
+          tipEl.classList.remove('is-visible');
+          // Measure cleanly before fade-in
+          tipEl.style.left = '-9999px';
+          tipEl.style.top = '-9999px';
+          positionTip(trigger);
+          tipEl.classList.add('is-visible');
+          tipEl.setAttribute('aria-hidden', 'false');
+        }, DELAY_MS);
+      }
+
+      document.addEventListener('mouseover', (e) => {
+        const trigger = e.target && e.target.closest ? e.target.closest('[data-tip-i18n], [data-tip]') : null;
+        if (!trigger) {
+          if (activeTrigger) hideTip();
+          return;
+        }
+        if (activeTrigger !== trigger) scheduleTip(trigger);
+      });
+
+      document.addEventListener('mouseout', (e) => {
+        if (!activeTrigger) return;
+        const rel = e.relatedTarget;
+        if (rel && activeTrigger.contains(rel)) return;
+        const nextTrigger = rel && rel.closest ? rel.closest('[data-tip-i18n], [data-tip]') : null;
+        if (nextTrigger && nextTrigger === activeTrigger) return;
+        hideTip();
+      });
+
+      document.addEventListener('mousedown', hideTip);
+      document.addEventListener('touchstart', hideTip, { passive: true });
+      window.addEventListener('scroll', hideTip, { passive: true, capture: true });
+      window.addEventListener('resize', hideTip, { passive: true });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideTip(); });
+    }
+
+    function syncStickyHeaderHeight() {
+      const hdr = document.getElementById('app-header');
+      if (hdr) {
+        document.documentElement.style.setProperty('--sticky-header-h', hdr.offsetHeight + 'px');
+      }
+    }
+    window.addEventListener('resize', syncStickyHeaderHeight);
+
     function initApp() {
       loadState();
       syncProgressiveDrawerDefaults();
+      initTooltipSystem();
       switchTab('heroes');
       renderAll();
       if (state.heroes.some(h => h.owned)) runOptimization(false);
+      syncStickyHeaderHeight();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
     else initApp();
