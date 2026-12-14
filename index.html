@@ -100,26 +100,44 @@
           <span class="hidden sm:inline" data-i18n="btnHelp">Guide</span>
         </button>
 
-        <!-- DATA & TOOLS DROPDOWN MENU -->
+        <!-- CLEAR SAVE / LOAD JSON & TOOLS MENU -->
         <div class="relative" id="data-menu-wrap">
-          <button type="button" onclick="toggleDataMenu(event)" class="px-2.5 py-1.5 rounded-lg bg-[#23281c] hover:bg-[#313827] border border-[#3c4430] text-xs font-medium text-[#f3f5ef] transition cursor-pointer flex items-center gap-1">
-            <span data-i18n="btnDataMenu">Data</span>
+          <button type="button" onclick="toggleDataMenu(event)" class="px-2.5 py-1.5 rounded-lg bg-[#23281c] hover:bg-[#313827] border border-[#7E8C54]/60 text-xs font-medium text-[#f3f5ef] transition cursor-pointer flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-[#7E8C54] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"></path>
+            </svg>
+            <span data-i18n="btnSaveLoadMenu">Save / Load JSON</span>
             <span class="text-[10px] text-[#a8b09b]">▾</span>
           </button>
-          <div id="data-menu-dropdown" class="hidden absolute right-0 mt-1.5 w-52 rounded-xl bg-[#23281c] border border-[#3c4430] shadow-2xl py-1.5 z-50 text-xs">
-            <button type="button" onclick="closeDataMenu(); loadSampleData()" class="w-full px-3.5 py-2 text-left hover:bg-[#313827] text-[#f3f5ef] flex items-center justify-between cursor-pointer">
+          <div id="data-menu-dropdown" class="hidden absolute right-0 mt-1.5 w-72 sm:w-80 rounded-xl bg-[#23281c] border border-[#3c4430] shadow-2xl p-2 z-50 text-xs space-y-1">
+            <!-- Clear 1-sentence explanation of how JSON save/load works -->
+            <div class="px-2.5 py-2 rounded-lg bg-[#191d14] border border-[#3c4430]/80 text-[11px] text-[#a8b09b] leading-relaxed thai-safe" data-i18n="jsonMenuTip">Auto-saved in this browser. Export a .json file to keep a backup or transfer to another device.</div>
+
+            <button type="button" onclick="closeDataMenu(); exportJSON()" class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#313827] transition cursor-pointer flex items-start gap-2.5">
+              <span class="mt-0.5 text-[#7E8C54] font-mono font-bold">↓</span>
+              <span class="min-w-0">
+                <span class="block font-semibold text-[#f3f5ef]" data-i18n="btnExportTitle">Save Backup (Export JSON)</span>
+                <span class="block text-[10px] text-[#a8b09b] leading-snug mt-0.5 thai-safe" data-i18n="btnExportSub">Download your heroes, gear &amp; troops as a .json file</span>
+              </span>
+            </button>
+
+            <label class="w-full px-2.5 py-2 rounded-lg text-left hover:bg-[#313827] transition cursor-pointer flex items-start gap-2.5">
+              <span class="mt-0.5 text-sky-400 font-mono font-bold">↑</span>
+              <span class="min-w-0">
+                <span class="block font-semibold text-[#f3f5ef]" data-i18n="btnImportTitle">Load Backup (Import JSON)</span>
+                <span class="block text-[10px] text-[#a8b09b] leading-snug mt-0.5 thai-safe" data-i18n="btnImportSub">Upload a saved .json file to restore everything instantly</span>
+              </span>
+              <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" onchange="closeDataMenu(); importJSON(event)">
+            </label>
+
+            <div class="my-1 border-t border-[#3c4430]/70"></div>
+
+            <button type="button" onclick="closeDataMenu(); loadSampleData()" class="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[#313827] text-[#d7ddd0] flex items-center justify-between cursor-pointer">
               <span data-i18n="btnSample">Load Sample</span>
               <span class="text-[10px] text-[#7d8570]">Demo</span>
             </button>
-            <div class="my-1 border-t border-[#3c4430]/70"></div>
-            <button type="button" onclick="closeDataMenu(); exportJSON()" class="w-full px-3.5 py-2 text-left hover:bg-[#313827] text-[#f3f5ef] cursor-pointer" data-i18n="btnExport">Export JSON</button>
-            <label class="block w-full px-3.5 py-2 text-left hover:bg-[#313827] text-[#f3f5ef] cursor-pointer">
-              <span data-i18n="btnImport">Import JSON</span>
-              <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" onchange="closeDataMenu(); importJSON(event)">
-            </label>
-            <div class="my-1 border-t border-[#3c4430]/70"></div>
-            <button type="button" onclick="closeDataMenu(); openResetModal()" class="w-full px-3.5 py-2 text-left hover:bg-rose-950/50 text-rose-300 cursor-pointer" data-i18n="btnReset">Reset</button>
-            <button type="button" onclick="closeDataMenu(); openAdminGate()" class="w-full px-3.5 py-2 text-left hover:bg-[#313827] text-[#a8b09b] flex items-center justify-between cursor-pointer">
+            <button type="button" onclick="closeDataMenu(); openResetModal()" class="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-rose-950/50 text-rose-300 cursor-pointer" data-i18n="btnReset">Reset</button>
+            <button type="button" onclick="closeDataMenu(); openAdminGate()" class="w-full px-2.5 py-1.5 rounded-lg text-left hover:bg-[#313827] text-[#a8b09b] flex items-center justify-between cursor-pointer">
               <span>⚙ Admin</span>
               <span class="text-[10px] font-mono text-[#7d8570]">PIN</span>
             </button>
@@ -181,11 +199,19 @@
     <!-- MODULE 1: HERO ROSTER (VISUAL PICKER + CLEAN EDITOR)      -->
     <!-- ========================================================= -->
     <section id="tab-heroes" class="tab-panel space-y-4">
-      <!-- COMPACT 1-LINE GUIDED STATUS BAR -->
+      <!-- COMPACT 1-LINE GUIDED STATUS BAR (WITH DIRECT IMPORT / SAVE JSON) -->
       <div id="empty-roster-hint" class="px-3.5 py-2.5 rounded-lg bg-[#23281c] border border-[#3c4430] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div id="hero-step-message" class="text-xs text-[#d7ddd0] thai-safe">Step 1: Tap the heroes you own below (need 5+), or try the sample account.</div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div id="hero-step-message" class="text-xs text-[#d7ddd0] thai-safe">Step 1: Tap the heroes you own below (need 5+), import a saved .json backup, or try the sample.</div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="hero-step-import-btn" type="button" onclick="document.getElementById('import-file-input').click()" class="px-3 py-1.5 rounded-lg bg-[#191d14] hover:bg-[#313827] border border-sky-500/45 text-xs font-medium text-sky-200 cursor-pointer flex items-center gap-1">
+            <span class="font-mono">↑</span>
+            <span data-i18n="btnImport">Import JSON</span>
+          </button>
           <button id="hero-step-sample-btn" type="button" onclick="loadSampleData()" class="px-3 py-1.5 rounded-lg bg-[#2a3022] hover:bg-[#39412e] border border-[#3c4430] text-xs font-medium text-[#f3f5ef] cursor-pointer" data-i18n="btnSample">Load Sample</button>
+          <button id="hero-step-save-btn" type="button" onclick="exportJSON()" class="hidden px-3 py-1.5 rounded-lg bg-[#191d14] hover:bg-[#313827] border border-[#7E8C54]/60 text-xs font-medium text-[#dce4c7] cursor-pointer flex items-center gap-1">
+            <span class="font-mono text-[#7E8C54]">↓</span>
+            <span data-i18n="btnSaveShort">Save JSON</span>
+          </button>
           <button id="hero-step-next-btn" type="button" onclick="goNextFromHeroes()" class="hidden px-3.5 py-1.5 rounded-lg bg-[#7E8C54] hover:bg-[#8E9E60] text-[#11140d] text-xs font-semibold cursor-pointer" data-i18n="btnNextCamps">Next: Camps &amp; Troops →</button>
         </div>
       </div>
@@ -1727,7 +1753,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "btnDataMenu": "Data",
     "btnHelp": "Guide",
     "helpModalTitle": "Quick Guide & Important Notice",
-    "stepGuidePick": "Step 1: Tap the heroes you own below (need 5+), or try the sample account.",
+    "stepGuidePick": "Step 1: Tap the heroes you own below (need 5+), import a saved .json backup, or try the sample.",
     "stepGuideReady": "{n} heroes ready — set Level, Stars & Real CP below, then continue.",
     "gearModePillShortBasic": "Strip Armor: OFF",
     "gearModePillShortAdv": "Strip Armor: ON",
@@ -1761,7 +1787,14 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "tabLabelGear": "Equipment",
     "tabLabelTroops": "Camps & Troops",
     "tabLabelResults": "Formations",
-    "tabLabelFragments": "Upgrades"
+    "tabLabelFragments": "Upgrades",
+    "btnSaveLoadMenu": "Save / Load JSON",
+    "jsonMenuTip": "Auto-saved in this browser. Export a .json file to keep a backup or transfer to another device.",
+    "btnExportTitle": "Save Backup (Export JSON)",
+    "btnExportSub": "Download your heroes, gear & troops as a .json file",
+    "btnImportTitle": "Load Backup (Import JSON)",
+    "btnImportSub": "Upload a saved .json file to restore everything instantly",
+    "btnSaveShort": "Save JSON"
   },
   "th": {
     "appTitle": "1T1S — Last Z: โปรแกรมจัดทัพและคำนวณพลัง",
@@ -2427,7 +2460,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "btnDataMenu": "ข้อมูล",
     "btnHelp": "คู่มือ",
     "helpModalTitle": "คู่มือใช้งานและหมายเหตุสำคัญ",
-    "stepGuidePick": "ขั้นที่ 1: แตะเลือกฮีโร่ที่คุณมีด้านล่าง (อย่างน้อย 5 ตัว) หรือโหลดข้อมูลตัวอย่าง",
+    "stepGuidePick": "ขั้นที่ 1: แตะเลือกฮีโร่ที่มีด้านล่าง (5+ ตัว), นำเข้าไฟล์ .json เดิม หรือโหลดตัวอย่าง",
     "stepGuideReady": "เลือกแล้ว {n} ตัว — กรอกเลเวล ดาว และ CP จริงด้านล่าง แล้วไปขั้นตอนถัดไป",
     "gearModePillShortBasic": "ถอดเกราะ: ปิด",
     "gearModePillShortAdv": "ถอดเกราะ: เปิด",
@@ -2461,7 +2494,14 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "tabLabelGear": "อุปกรณ์",
     "tabLabelTroops": "ค่ายและทหาร",
     "tabLabelResults": "ทัพที่แนะนำ",
-    "tabLabelFragments": "อัปเกรด"
+    "tabLabelFragments": "อัปเกรด",
+    "btnSaveLoadMenu": "บันทึก / โหลด JSON",
+    "jsonMenuTip": "บันทึกอัตโนมัติในเบราว์เซอร์นี้ ส่งออกไฟล์ .json เพื่อสำรองข้อมูลหรือย้ายไปเปิดเครื่องอื่น",
+    "btnExportTitle": "บันทึกไฟล์สำรอง (Export JSON)",
+    "btnExportSub": "ดาวน์โหลดข้อมูลฮีโร่ อุปกรณ์ และทหารเป็นไฟล์ .json",
+    "btnImportTitle": "โหลดไฟล์สำรอง (Import JSON)",
+    "btnImportSub": "อัปโหลดไฟล์ .json ที่บันทึกไว้เพื่อกู้คืนข้อมูลทั้งหมดทันที",
+    "btnSaveShort": "บันทึก JSON"
   },
   "ja": {
     "appTitle": "1T1S — Last Z: 編成＆戦力最適化ツール",
@@ -3127,7 +3167,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "btnDataMenu": "データ",
     "btnHelp": "ガイド",
     "helpModalTitle": "クイックガイド＆重要事項",
-    "stepGuidePick": "ステップ1: 所持ヒーローを5体以上タップして選択（またはサンプル読込）。",
+    "stepGuidePick": "ステップ1: 所持ヒーローを5体以上選択、保存済みの .json を読込、またはサンプルを試す。",
     "stepGuideReady": "{n}体選択済 — Lv・星・実戦力CPを入力して次へ進んでください。",
     "gearModePillShortBasic": "装備分離: OFF",
     "gearModePillShortAdv": "装備分離: ON",
@@ -3161,7 +3201,14 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "tabLabelGear": "装備",
     "tabLabelTroops": "兵舎＆兵士",
     "tabLabelResults": "最適編成",
-    "tabLabelFragments": "育成プラン"
+    "tabLabelFragments": "育成プラン",
+    "btnSaveLoadMenu": "保存 / 読込 JSON",
+    "jsonMenuTip": "このブラウザに自動保存されます。バックアップや別端末への移行には .json ファイルを出力してください。",
+    "btnExportTitle": "バックアップ保存 (Export JSON)",
+    "btnExportSub": "ヒーロー・装備・兵士データを .json ファイルで保存",
+    "btnImportTitle": "バックアップ読込 (Import JSON)",
+    "btnImportSub": "保存済みの .json ファイルを選択して即座に復元",
+    "btnSaveShort": "JSON保存"
   },
   "ms": {
     "appTitle": "1T1S — Last Z: Pengoptimum Formasi & Kuasa",
@@ -3827,7 +3874,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "btnDataMenu": "Data",
     "btnHelp": "Panduan",
     "helpModalTitle": "Panduan Ringkas & Notis Penting",
-    "stepGuidePick": "Langkah 1: Ketik hero yang anda miliki di bawah (sekurang-kurangnya 5), atau muat contoh.",
+    "stepGuidePick": "Langkah 1: Ketik hero dimiliki di bawah (5+), muat fail .json sandaran, atau cuba contoh.",
     "stepGuideReady": "{n} hero sedia — tetapkan Tahap, Bintang & CP Sebenar di bawah, kemudian teruskan.",
     "gearModePillShortBasic": "Tanggalkan Perisai: OFF",
     "gearModePillShortAdv": "Tanggalkan Perisai: ON",
@@ -3861,7 +3908,14 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "tabLabelGear": "Peralatan",
     "tabLabelTroops": "Kem & Tentera",
     "tabLabelResults": "Formasi",
-    "tabLabelFragments": "Naik Taraf"
+    "tabLabelFragments": "Naik Taraf",
+    "btnSaveLoadMenu": "Simpan / Muat JSON",
+    "jsonMenuTip": "Disimpan automatik dalam pelayar ini. Eksport fail .json untuk sandaran atau pindah ke peranti lain.",
+    "btnExportTitle": "Simpan Sandaran (Export JSON)",
+    "btnExportSub": "Muat turun semua hero, peralatan & tentera sebagai fail .json",
+    "btnImportTitle": "Muat Sandaran (Import JSON)",
+    "btnImportSub": "Muat naik fail .json yang disimpan untuk pulihkan serta-merta",
+    "btnSaveShort": "Simpan JSON"
   },
   "zh": {
     "appTitle": "1T1S — Last Z: 编队与战力优化器",
@@ -4527,7 +4581,7 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "btnDataMenu": "数据",
     "btnHelp": "指南",
     "helpModalTitle": "快速指南与重要提示",
-    "stepGuidePick": "第1步：点击下方你拥有的英雄（至少5名），或载入示例账号体验。",
+    "stepGuidePick": "第1步：点击下方已拥有的英雄（至少5名）、导入已保存的 .json 备份，或载入示例。",
     "stepGuideReady": "已选 {n} 名英雄 — 填写等级、星级和真实CP后继续下一步。",
     "gearModePillShortBasic": "脱装模式: 关",
     "gearModePillShortAdv": "脱装模式: 开",
@@ -4561,7 +4615,14 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
     "tabLabelGear": "装备",
     "tabLabelTroops": "兵营与士兵",
     "tabLabelResults": "最优阵容",
-    "tabLabelFragments": "养成建议"
+    "tabLabelFragments": "养成建议",
+    "btnSaveLoadMenu": "保存 / 读取 JSON",
+    "jsonMenuTip": "数据会自动保存在当前浏览器。导出 .json 文件可备份进度或在其他设备快速恢复。",
+    "btnExportTitle": "保存备份 (导出 JSON)",
+    "btnExportSub": "将英雄、装备和兵力数据下载为 .json 备份文件",
+    "btnImportTitle": "读取备份 (导入 JSON)",
+    "btnImportSub": "上传已保存的 .json 文件，一键恢复所有数据",
+    "btnSaveShort": "保存 JSON"
   }
 };
 
@@ -6998,12 +7059,16 @@ Or paste full heroPortraits JSON { &quot;oliveira&quot;: &quot;data:image/...&qu
 
       // Guided step bar inside Tab 1
       const stepMsg = document.getElementById('hero-step-message');
+      const stepImport = document.getElementById('hero-step-import-btn');
       const stepSample = document.getElementById('hero-step-sample-btn');
+      const stepSave = document.getElementById('hero-step-save-btn');
       const stepNext = document.getElementById('hero-step-next-btn');
       if (stepMsg) {
         stepMsg.textContent = owned >= 5 ? t('stepGuideReady', { n: owned }) : t('stepGuidePick');
       }
+      if (stepImport) stepImport.classList.toggle('hidden', owned >= 5);
       if (stepSample) stepSample.classList.toggle('hidden', owned >= 5);
+      if (stepSave) stepSave.classList.toggle('hidden', owned < 5);
       if (stepNext) stepNext.classList.toggle('hidden', owned < 5);
 
       document.getElementById('count-all').textContent = state.heroes.length;
